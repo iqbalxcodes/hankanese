@@ -1,0 +1,173 @@
+import { useEffect, useRef, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { LETTERS, ROWS, ENTRIES } from './data'
+import flag from './flag.png'
+import './styles.css'
+
+const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
+const Go = p => <Link viewTransition {...p} />
+
+function Layout() {
+  const [hk, setHk] = useState(false)
+  const [q, setQ] = useState('')
+  const [osk, setOsk] = useState(false)
+  const input = useRef()
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const page = pathname.split('/')[1] || 'home'
+  const toDict = () => page !== 'dictionary' && navigate('/dictionary', { viewTransition: true })
+
+  const type = (ch) => {
+    const el = input.current
+    let { selectionStart: a, selectionEnd: b } = el
+    if (ch === null) { if (a === b) a = Math.max(0, a - 1); ch = '' }
+    el.setRangeText(ch, a, b, 'end')
+    el.focus({ preventScroll: true })
+    setQ(el.value)
+    if (el.value) toDict()
+  }
+
+  return <div className={`app ${page} ${osk ? 'osk-open' : ''}`}>
+    <header>
+      <Go to="/" className="brand">Hankanese</Go>
+      <nav>{['dictionary', 'grammar', 'phrase'].map(p => <NavLink viewTransition key={p} to={'/' + p}>{p}</NavLink>)}</nav>
+      <button className="icon" aria-pressed={osk} aria-label="Hankan keyboard" onClick={() => setOsk(!osk)}>力</button>
+      <button className="icon" onClick={() => setHk(!hk)} aria-label={hk ? 'Mode: Hankanese' : 'Mode: English'}>
+        {hk ? <img src={flag} alt="" /> : <UK />}
+      </button>
+    </header>
+    <main>
+      {['home', 'dictionary', 'script'].includes(page) &&
+        <input ref={input} className="search" type="search" value={q} inputMode={osk ? 'none' : 'search'}
+          aria-label="Search" placeholder="Type English word, Hankanese word, or anything…"
+          onClick={toDict} onChange={e => { setQ(e.target.value); toDict() }} />}
+      <div className="page"><Outlet context={{ hk, q }} /></div>
+    </main>
+    {osk && <Keyboard type={type} close={() => setOsk(false)} />}
+  </div>
+}
+
+// urutan kolom: mode Hankan = script dulu, English = script setelah IPA
+const Head = ({ e, hk }) => {
+  const s = <b className="hks" key="s">{e.hk}</b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
+  return hk ? [s, r, i] : [r, i, s]
+}
+
+function Home() {
+  const { hk } = useOutletContext()
+  const [kind, setKind] = useState('word')
+  const [n, setN] = useState(0)
+  const list = ENTRIES.filter(e => e.type === kind)
+  const e = list[n % list.length]
+  return <section className="hero">
+    <div className="intro">
+      <img src={flag} alt="Hankanese flag" />
+      <p><b>Hankanese</b> is an artistic language inspired by Asian languages, with its own phonology and writing system, called Hankana.</p>
+      <Go to="/script">Click here to see the script</Go>
+    </div>
+    <article>
+      <div className="row">
+        <select aria-label="Entry type" value={kind} onChange={x => { setKind(x.target.value); setN(0) }}>
+          <option value="word">Word</option><option value="grammar">Grammar</option><option value="phrase">Phrase</option>
+        </select>
+        <button className="dice" aria-label="Random entry" onClick={() => setN(n + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1)))}>🎲</button>
+      </div>
+      <div className="head"><Head e={e} hk={hk} /></div>
+      <p><b>Definition</b> {e.desc}</p>
+      <p><b>Notes</b> {e.sub}. More detail arrives with the full dictionary file.</p>
+    </article>
+  </section>
+}
+
+function Dictionary() {
+  const { hk, q } = useOutletContext()
+  const [on, setOn] = useState(['core', 'common'])
+  const t = q.trim().toLowerCase()
+  const hits = ENTRIES.filter(e => [e.hk, e.rom, e.desc].join(' ').toLowerCase().includes(t))
+  return <section>
+    <div className="filters">
+      {['core', 'common', 'uncommon', 'obscure'].map(f =>
+        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => setOn(on.includes(f) ? on.filter(x => x !== f) : [...on, f])}>{f}</button>)}
+      <span />
+      {['List', 'A–Z by usage', 'Hankana'].map(o => <select key={o} aria-label={o}><option>{o}</option></select>)}
+    </div>
+    <ul className="results">
+      {hits.map(e => <li key={e.rom}><Head e={e} hk={hk} /><em className={e.type}>{e.type}</em><small>{e.sub}</small><span>{e.desc}</span></li>)}
+      {!hits.length && <li>No entry matches “{q}” yet. Try another spelling.</li>}
+    </ul>
+  </section>
+}
+
+const Script = () => <section>
+  <h1><Go to="/" aria-label="Back">‹</Go> Script</h1>
+  <div className="letters">
+    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span>{name}</span></div>)}
+  </div>
+</section>
+
+function Keyboard({ type, close }) {
+  const [shift, setShift] = useState(false)
+  const [pos, setPos] = useState(null) // null = menempel di bawah
+  const box = useRef()
+  const drag = useRef(null)
+  const clamp = (x, y) => ({
+    x: Math.max(0, Math.min(x, innerWidth - box.current.offsetWidth)),
+    y: Math.max(0, Math.min(y, innerHeight - box.current.offsetHeight)),
+  })
+  useEffect(() => {
+    const fit = () => setPos(p => p && clamp(p.x, p.y))
+    addEventListener('resize', fit)
+    return () => removeEventListener('resize', fit)
+  }, [])
+
+  const down = e => {
+    if (e.target.closest('button')) return
+    e.preventDefault()
+    const r = box.current.getBoundingClientRect()
+    drag.current = { dx: (e.clientX - r.left) / r.width, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const move = e => {
+    const d = drag.current
+    if (!d || Math.hypot(e.clientX - d.sx, e.clientY - d.sy) < 4) return
+    d.moved = true
+    const w = Math.min(600, innerWidth - 16)
+    setPos(clamp(e.clientX - d.dx * w, e.clientY - d.dy))
+  }
+  const up = e => {
+    if (drag.current?.moved && e.clientY > innerHeight - 40) setPos(null) // lepas di tepi bawah = tempel lagi
+    drag.current = null
+  }
+  const press = ch => { type(ch); setShift(false) }
+  const Key = ({ ch, label = ch, ...p }) => <button onClick={() => press(ch)} {...p}>{label}</button>
+
+  return <div ref={box} className={`osk ${pos ? 'float' : ''}`} style={pos ? { left: pos.x, top: pos.y } : undefined}
+    onPointerDown={e => e.preventDefault()}>
+    <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <span>Hankanese script</span>
+      {pos && <button onClick={() => setPos(null)}>Dock</button>}
+      <button aria-label="Close keyboard" onClick={close}>✕</button>
+    </div>
+    <div className="keys">
+      {ROWS.map((r, i) => <div key={i}>
+        {i === 3 && <button className="wide" aria-pressed={shift} onClick={() => setShift(!shift)}>⇧</button>}
+        {r.map(([a, b]) => <button key={a} onClick={() => press(shift ? b : a)}>{shift ? b : a}</button>)}
+        {i === 3 && <button className="wide" aria-label="Backspace" onClick={() => press(null)}>⌫</button>}
+      </div>)}
+      <div><Key ch="{" /><Key ch="}" /><Key ch="," /><Key ch=" " label="space" className="space" /><Key ch="." /></div>
+    </div>
+  </div>
+}
+
+const Soon = ({ name }) => <section><h1>{name}</h1><p>This page is not written yet.</p></section>
+
+const router = createHashRouter([{ element: <Layout />, children: [
+  { path: '/', element: <Home /> },
+  { path: '/dictionary', element: <Dictionary /> },
+  { path: '/script', element: <Script /> },
+  { path: '/grammar', element: <Soon name="Grammar" /> },
+  { path: '/phrase', element: <Soon name="Phrase" /> },
+  { path: '*', element: <Home /> },
+] }])
+createRoot(document.getElementById('root')).render(<RouterProvider router={router} />)
