@@ -7,6 +7,10 @@ import flag from './flag.png'
 import './styles.css'
 
 const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
+const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
+  const raw = decompose(ch)
+  return raw === ch ? ch : <span key={i} className={`syl n${raw.length}`} data-b={ch}><span>{raw}</span></span>
+})
 const Go = p => <Link viewTransition {...p} />
 
 function Layout() {
@@ -66,7 +70,7 @@ function Layout() {
 
 // urutan kolom: mode Hankan = script dulu, English = script setelah IPA
 const Head = ({ e, hk }) => {
-  const s = <b className="hks" key="s">{compose(e.hk)}</b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
+  const s = <b className="hks" key="s"><Blocks text={e.hk} /></b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
   return hk ? [s, r, i] : [r, i, s]
 }
 
@@ -118,7 +122,7 @@ function Dictionary() {
 const Script = () => <section>
   <h1><Go to="/" aria-label="Back">‹</Go> Script</h1>
   <div className="letters">
-    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span>{compose(name)}</span></div>)}
+    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span><Blocks text={name} /></span></div>)}
   </div>
 </section>
 

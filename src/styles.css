@@ -55,3 +55,10 @@ header{gap:8px;flex-wrap:wrap}.brand{margin-right:auto}nav{order:3;width:100%;bo
 .hero{grid-template-columns:1fr}article{border-left:0;border-top:3px solid var(--sun);padding:18px 0 0}
 .home main{padding-top:16px}main{min-height:calc(100dvh - 110px)}}
 @media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none!important}}
+.syl{display:inline-block;position:relative;width:1em;white-space:nowrap;font-family:HankanBlocks}
+.syl::after{content:attr(data-b);position:absolute;left:0;top:0}
+.syl>span{display:inline-block;color:transparent;transform-origin:0 50%}
+.n2>span{font-size:.5em;transform:scaleY(2)}
+.n3>span{font-size:.3333em;transform:scaleY(3)}
+.syl>span::selection{color:transparent;background:#f5ae1266}
+.syl>span::search-text{color:transparent}
