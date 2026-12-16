@@ -5,9 +5,8 @@ export const LETTERS = `エ ʔ エㅏㅣン,キ kʰ ㅇㅔキ,コ g コㅔ,サ s
   .split(',').map(s => s.split(' '))
 
 const IPA = Object.fromEntries(LETTERS)
-IPA['カ'] = IPA['力']
 // konsonan bawah (patchim): ditahan, tidak dilepas
-const FINAL = { 力: 'k̚', カ: 'k̚', コ: 'k̚', キ: 'k̚', タ: 't̚', テ: 't̚', チ: 't̚', ス: 't̚', セ: 't̚', サ: 't̚', ヒ: 'p̚', ヘ: 'p̚' }
+const FINAL = { 力: 'k̚', コ: 'k̚', キ: 'k̚', タ: 't̚', テ: 't̚', チ: 't̚', ス: 't̚', セ: 't̚', サ: 't̚', ヒ: 'p̚', ヘ: 'p̚' }
 
 export const toIPA = text => '/' + [...compose(text)].map(block => {
   const [a, b, f] = decompose(block)

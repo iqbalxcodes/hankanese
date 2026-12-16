@@ -1,6 +1,6 @@
   // Teks asli <-> blok. Blok = satu codepoint Private Use (U+F0000+), digambar oleh font HankanBlocks.
   // Urutan C dan V harus sama dengan font/make.py
-  export const C = 'エキコサスセタチテハヒフヘムヨロワンㄹㅇ力カ'
+  export const C = 'エキコサスセタチテハヒフヘムヨロワンㄹㅇ力'
   export const V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣㅗㅛㅜㅠㅡ'
   const BASE = 0xF0000, F = C.length + 1
 
