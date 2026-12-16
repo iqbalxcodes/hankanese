@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES } from './data'
+import { compose, decompose, blockIndex } from './hankan'
 import flag from './flag.png'
 import './styles.css'
 
@@ -18,14 +19,28 @@ function Layout() {
   const page = pathname.split('/')[1] || 'home'
   const toDict = () => page !== 'dictionary' && navigate('/dictionary', { viewTransition: true })
 
+  // edit selalu di teks asli, lalu digambar ulang sebagai blok
+  const show = (raw, caret) => {
+    const el = input.current
+    el.value = compose(raw)
+    const i = blockIndex(el.value, caret)
+    el.setSelectionRange(i, i)
+    setQ(raw)
+    if (raw) toDict()
+  }
   const type = (ch) => {
     const el = input.current
-    let { selectionStart: a, selectionEnd: b } = el
+    let a = decompose(el.value.slice(0, el.selectionStart)).length
+    const b = decompose(el.value.slice(0, el.selectionEnd)).length
+    const raw = decompose(el.value)
     if (ch === null) { if (a === b) a = Math.max(0, a - 1); ch = '' }
-    el.setRangeText(ch, a, b, 'end')
     el.focus({ preventScroll: true })
-    setQ(el.value)
-    if (el.value) toDict()
+    show(raw.slice(0, a) + ch + raw.slice(b), a + ch.length)
+  }
+  const onInput = e => {
+    if (e.nativeEvent.isComposing) return // tunggu IME selesai
+    const el = e.target
+    show(decompose(el.value), decompose(el.value.slice(0, el.selectionStart)).length)
   }
 
   return <div className={`app ${page} ${osk ? 'osk-open' : ''}`}>
@@ -39,9 +54,10 @@ function Layout() {
     </header>
     <main>
       {['home', 'dictionary', 'script'].includes(page) &&
-        <input ref={input} className="search" type="search" value={q} inputMode={osk ? 'none' : 'search'}
+        <input ref={input} className="search" type="search" defaultValue={compose(q)} inputMode={osk ? 'none' : 'search'}
           aria-label="Search" placeholder="Type English word, Hankanese word, or anything…"
-          onClick={toDict} onChange={e => { setQ(e.target.value); toDict() }} />}
+          onClick={toDict} onInput={onInput} onCompositionEnd={onInput}
+          onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); type(null) } }} />}
       <div className="page"><Outlet context={{ hk, q }} /></div>
     </main>
     {osk && <Keyboard type={type} close={() => setOsk(false)} />}
@@ -50,7 +66,7 @@ function Layout() {
 
 // urutan kolom: mode Hankan = script dulu, English = script setelah IPA
 const Head = ({ e, hk }) => {
-  const s = <b className="hks" key="s">{e.hk}</b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
+  const s = <b className="hks" key="s">{compose(e.hk)}</b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
   return hk ? [s, r, i] : [r, i, s]
 }
 
@@ -94,7 +110,7 @@ function Dictionary() {
     </div>
     <ul className="results">
       {hits.map(e => <li key={e.rom}><Head e={e} hk={hk} /><em className={e.type}>{e.type}</em><small>{e.sub}</small><span>{e.desc}</span></li>)}
-      {!hits.length && <li>No entry matches “{q}” yet. Try another spelling.</li>}
+      {!hits.length && <li>No entry matches “{compose(q)}” yet. Try another spelling.</li>}
     </ul>
   </section>
 }
@@ -102,7 +118,7 @@ function Dictionary() {
 const Script = () => <section>
   <h1><Go to="/" aria-label="Back">‹</Go> Script</h1>
   <div className="letters">
-    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span>{name}</span></div>)}
+    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span>{compose(name)}</span></div>)}
   </div>
 </section>
 
@@ -161,6 +177,23 @@ function Keyboard({ type, close }) {
 }
 
 const Soon = ({ name }) => <section><h1>{name}</h1><p>This page is not written yet.</p></section>
+
+// salin / potong / seret: yang keluar selalu huruf asli, bukan blok
+const selected = t => t?.tagName === 'INPUT' ? t.value.slice(t.selectionStart, t.selectionEnd) : String(getSelection())
+for (const kind of ['copy', 'cut']) document.addEventListener(kind, e => {
+  const text = selected(e.target)
+  if (!text) return
+  e.preventDefault()
+  e.clipboardData.setData('text/plain', decompose(text))
+  if (kind === 'cut' && e.target.tagName === 'INPUT') {
+    e.target.setRangeText('')
+    e.target.dispatchEvent(new Event('input', { bubbles: true }))
+  }
+})
+document.addEventListener('dragstart', e => {
+  const text = selected(e.target.nodeType === 1 ? e.target : null)
+  if (text) e.dataTransfer.setData('text/plain', decompose(text))
+})
 
 const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/', element: <Home /> },

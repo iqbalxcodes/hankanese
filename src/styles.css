@@ -1,7 +1,9 @@
+@font-face{font-family:HankanBlocks;src:url(./hankan.woff2) format('woff2');font-display:block}
 :root{--bg:#fffdf8;--ink:#2a1a10;--seed:#5b3218;--sun:#f5ae12;--petal:#d97200;--soft:#fff0c9;--line:#eadcc0;--leaf:#2d6a4a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,'Noto Sans JP','Noto Sans KR',system-ui,sans-serif}
-button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 HankanBlocks,Figtree,'Noto Sans JP','Noto Sans KR',system-ui,sans-serif}
+button,select,input{font:inherit;color:inherit}
+.hks,.search{font-family:HankanBlocks,Figtree,'Noto Sans JP','Noto Sans KR',sans-serif}.hks{font-size:1.25em}button,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--petal);outline-offset:2px}
 a{color:var(--seed)}
 header{display:flex;align-items:center;gap:20px;padding:12px clamp(14px,4vw,40px);border-bottom:3px solid var(--sun);view-transition-name:header}
