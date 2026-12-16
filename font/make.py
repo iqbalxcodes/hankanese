@@ -4,7 +4,7 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
 R = 31  # setengah tebal garis; ubah di sini kalau mau lebih tipis/tebal
-C = 'エキコサスセタチテハヒフヘムヨロワンㄹㅇ力カ'  # urutan harus sama dengan src/hankan.js
+C = 'エキコサスセタチテハヒフヘムヨロワンㄹㅇ力'  # urutan harus sama dengan src/hankan.js
 V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣㅗㅛㅜㅠㅡ'
 
 # rangka huruf di kotak 100x100 (y ke bawah). ';' = garis baru, '*' = titik lengkung, 'O' = lingkaran
