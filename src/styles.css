@@ -63,3 +63,4 @@ header{gap:8px;flex-wrap:wrap}.brand{margin-right:auto}nav{order:3;width:100%;bo
 .syl>span::selection{color:transparent;background:#f5ae1266}
 .syl>span::search-text{color:transparent}
 .results li{content-visibility:auto;contain-intrinsic-size:auto 52px}
+.syl{font-size:1.2em}.hks .syl{font-size:1em}

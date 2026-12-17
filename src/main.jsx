@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES, BY_ID } from './data'
 import { compose, decompose, blockIndex } from './hankan'
+import { HK } from './i18n'
 import flag from './flag.png'
 import './styles.css'
 
@@ -12,6 +13,9 @@ const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
   const raw = decompose(ch)
   return raw === ch ? ch : <span key={i} className={`syl n${raw.length}`} data-b={ch}><span>{raw}</span></span>
 })
+// mode Hankan: tr = blok yang bisa di-Ctrl+F, txt = string biasa (placeholder, option)
+const tr = (hk, k) => hk && HK[k] ? <Blocks text={HK[k]} /> : k
+const txt = (hk, k) => hk && HK[k] ? compose(HK[k]) : k
 const Go = p => <Link viewTransition {...p} />
 
 function Layout() {
@@ -50,8 +54,8 @@ function Layout() {
 
   return <div className={`app ${page} ${osk ? 'osk-open' : ''}`}>
     <header>
-      <Go to="/" className="brand">Hankanese</Go>
-      <nav>{['dictionary', 'grammar', 'phrase'].map(p => <NavLink viewTransition key={p} to={'/' + p}>{p}</NavLink>)}</nav>
+      <Go to="/" className="brand">{tr(hk, 'Hankanese')}</Go>
+      <nav>{['dictionary', 'grammar', 'phrase'].map(p => <NavLink viewTransition key={p} to={'/' + p}>{tr(hk, p)}</NavLink>)}</nav>
       <button className="icon" aria-pressed={osk} aria-label="Hankan keyboard" onClick={() => setOsk(!osk)}>力</button>
       <button className="icon" onClick={() => setHk(!hk)} aria-label={hk ? 'Mode: Hankanese' : 'Mode: English'}>
         {hk ? <img src={flag} alt="" /> : <UK />}
@@ -60,12 +64,12 @@ function Layout() {
     <main>
       {['home', 'dictionary', 'script'].includes(page) &&
         <input ref={input} className="search" type="search" defaultValue={compose(q)} inputMode={osk ? 'none' : 'search'}
-          aria-label="Search" placeholder="Type English word, Hankanese word, or anything…"
+          aria-label="Search" placeholder={txt(hk, 'Type English word, Hankanese word, or anything…')}
           onClick={toDict} onInput={onInput} onCompositionEnd={onInput}
           onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); type(null) } }} />}
       <div className="page"><Outlet context={{ hk, q }} /></div>
     </main>
-    {osk && <Keyboard type={type} close={() => setOsk(false)} />}
+    {osk && <Keyboard hk={hk} type={type} close={() => setOsk(false)} />}
   </div>
 }
 
@@ -84,19 +88,19 @@ function Home() {
   return <section className="hero">
     <div className="intro">
       <img src={flag} alt="Hankanese flag" />
-      <p><b>Hankanese</b> is an artistic language inspired by Asian languages, with its own phonology and writing system, called Hankana.</p>
-      <Go to="/script">Click here to see the script</Go>
+      <p>{hk ? <Blocks text={HK.intro} /> : <><b>Hankanese</b> is an artistic language inspired by Asian languages, with its own phonology and writing system, called Hankana.</>}</p>
+      <Go to="/script">{tr(hk, 'Click here to see the script')}</Go>
     </div>
     <article>
       <div className="row">
         <select aria-label="Entry type" value={kind} onChange={x => { setKind(x.target.value); setN(0) }}>
-          <option value="word">Word</option><option value="grammar">Grammar</option><option value="phrase">Phrase</option>
+          {['Word', 'Grammar', 'Phrase'].map(k => <option key={k} value={k.toLowerCase()}>{txt(hk, k)}</option>)}
         </select>
         <button className="dice" aria-label="Random entry" onClick={() => setN(n + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1)))}>🎲</button>
       </div>
       <div className="head"><Head e={e} hk={hk} word={e.en || e.rom} /></div>
-      <p><b>Definition</b> {e.desc || e.en}</p>
-      <p><b>Notes</b> {e.sub}</p>
+      <p><b>{tr(hk, 'Definition')}</b> {e.desc || e.en}</p>
+      <p><b>{tr(hk, 'Notes')}</b> {tr(hk, e.sub)}</p>
     </article>
   </section>
 }
@@ -105,36 +109,39 @@ function Dictionary() {
   const { hk, q } = useOutletContext()
   const [on, setOn] = useState(['core', 'common'])
   const t = q.trim().toLowerCase()
-  const hits = ENTRIES.filter(e => [e.hk, e.rom, e.en, e.desc, ...e.tags].join(' ').toLowerCase().includes(t))
+  const hits = ENTRIES.filter(e => on.includes(e.level) && [e.hk, e.rom, e.en, e.desc, ...e.tags].join(' ').toLowerCase().includes(t))
   return <section>
     <div className="filters">
       {['core', 'common', 'uncommon', 'obscure'].map(f =>
-        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => setOn(on.includes(f) ? on.filter(x => x !== f) : [...on, f])}>{f}</button>)}
+        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => setOn(on.includes(f) ? on.filter(x => x !== f) : [...on, f])}>{tr(hk, f)}</button>)}
       <span />
-      {['List', 'A–Z by usage', 'Hankana'].map(o => <select key={o} aria-label={o}><option>{o}</option></select>)}
+      {['List', 'A–Z by usage', 'Hankana'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
     </div>
     <ul className="results">
       {hits.map(e => {
         const next = BY_ID[e.replacedBy]
         return <li key={e.id}>
-          <Head e={e} hk={hk} /><em className={e.type}>{e.type}</em><small>{[e.sub, ...e.tags].join(' · ')}</small>
+          <Head e={e} hk={hk} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{e.en}. </b>}{e.desc}</span>
-          {e.status === 'obsolete' && <small>Old word{next && <>, now: <Blocks text={next.hk} /> {next.rom}</>}</small>}
+          {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
         </li>
       })}
-      {!hits.length && <li>No entry matches “{compose(q)}” yet. Try another spelling.</li>}
+      {!hits.length && <li>{tr(hk, 'No entry matches')} “{compose(q)}” {tr(hk, 'Try another spelling.')}</li>}
     </ul>
   </section>
 }
 
-const Script = () => <section>
-  <h1><Go to="/" aria-label="Back">‹</Go> Script</h1>
+const Script = () => {
+  const { hk } = useOutletContext()
+  return <section>
+    <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
   <div className="letters">
     {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span><Blocks text={name} /></span></div>)}
   </div>
-</section>
+  </section>
+}
 
-function Keyboard({ type, close }) {
+function Keyboard({ hk, type, close }) {
   const [shift, setShift] = useState(false)
   const [pos, setPos] = useState(null) // null = menempel di bawah
   const box = useRef()
@@ -173,8 +180,8 @@ function Keyboard({ type, close }) {
   return <div ref={box} className={`osk ${pos ? 'float' : ''}`} style={pos ? { left: pos.x, top: pos.y } : undefined}
     onPointerDown={e => e.preventDefault()}>
     <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      <span>Hankanese script</span>
-      {pos && <button onClick={() => setPos(null)}>Dock</button>}
+      <span>{tr(hk, 'Hankanese script')}</span>
+      {pos && <button onClick={() => setPos(null)}>{tr(hk, 'Dock')}</button>}
       <button aria-label="Close keyboard" onClick={close}>✕</button>
     </div>
     <div className="keys">
@@ -183,12 +190,15 @@ function Keyboard({ type, close }) {
         {r.map(([a, b]) => <button key={a} onClick={() => press(shift ? b : a)}>{shift ? b : a}</button>)}
         {i === 3 && <button className="wide" aria-label="Backspace" onClick={() => press(null)}>⌫</button>}
       </div>)}
-      <div><Key ch="{" /><Key ch="}" /><Key ch="," /><Key ch=" " label="space" className="space" /><Key ch="." /></div>
+      <div><Key ch="{" /><Key ch="}" /><Key ch="," /><Key ch=" " label={txt(hk, 'space')} className="space" /><Key ch="." /></div>
     </div>
   </div>
 }
 
-const Soon = ({ name }) => <section><h1>{name}</h1><p>This page is not written yet.</p></section>
+const Soon = ({ name }) => {
+  const { hk } = useOutletContext()
+  return <section><h1>{tr(hk, name)}</h1><p>{tr(hk, 'This page is not written yet.')}</p></section>
+}
 
 // salin / potong / seret: yang keluar selalu huruf asli, bukan blok
 const selected = t => t?.tagName === 'INPUT' ? t.value.slice(t.selectionStart, t.selectionEnd) : String(getSelection())
