@@ -5,8 +5,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 HankanBlocks,
 button,select,input{font:inherit;color:inherit}
 .hks,.search{font-family:HankanBlocks,Figtree,'Noto Sans JP','Noto Sans KR',sans-serif}.hks{font-size:1.25em}button,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--petal);outline-offset:2px}
-a{color:#a85400;text-decoration:none;font-weight:700;text-underline-offset:.4em}
-.intro a:hover{text-decoration:underline}
 header{display:flex;align-items:center;gap:20px;padding:12px clamp(14px,4vw,40px);border-bottom:3px solid var(--sun);view-transition-name:header}
 .brand{font-weight:800;font-size:1.2rem;text-decoration:none;color:var(--ink)}
 nav{display:flex;gap:18px;margin-right:auto;border-left:2px solid var(--line);padding-left:20px}
@@ -64,3 +62,5 @@ header{gap:8px;flex-wrap:wrap}.brand{margin-right:auto}nav{order:3;width:100%;bo
 .n3>span{font-size:.3333em;transform:scaleY(3)}
 .syl>span::selection{color:transparent;background:#f5ae1266}
 .syl>span::search-text{color:transparent}
+a{color:var(--seed);text-decoration:none}
+.intro a{display:inline-block;color:#1a56c4;font-weight:700;padding-bottom:4px;border-bottom:2px solid}
