@@ -23,12 +23,14 @@ export const ROWS = [
 ]
 
 // data CONTOH, ganti dengan kamus asli nanti. IPA dihitung otomatis.
-const e = (hk, rom, type, sub, desc) => ({ hk, rom, ipa: toIPA(hk), type, sub, desc })
+const e = d => ({ en: '', level: 'core', status: 'active', replacedBy: '', tags: ['v1'], ...d, ipa: toIPA(d.hk) })
 export const ENTRIES = [
-  e('力ㅏ', 'ka', 'word', 'noun', 'Sample word: water'),
-  e('ムㅣ', 'mi', 'word', 'verb', 'Sample word: to see'),
-  e('サㅗ', 'so', 'word', 'adjective', 'Sample word: warm'),
-  e('ンㅔ', 'ne', 'grammar', 'particle', 'Sample note: how a particle is used'),
-  e('ハㅏ タㅜ', 'ha tu', 'phrase', 'greeting', 'Sample phrase: good morning'),
-  e('ㄹㅗ', 'lo', 'fact', 'culture', 'Sample fact about Hankanese'),
+  e({ id: 'w0001', hk: '力ㅏ', rom: 'ka', en: 'water', type: 'word', sub: 'noun', desc: 'Sample definition', status: 'obsolete', replacedBy: 'w0007', tags: ['v1', 'nature'] }),
+  e({ id: 'w0002', hk: 'ムㅣ', rom: 'mi', en: 'see', type: 'word', sub: 'verb', desc: 'Sample definition' }),
+  e({ id: 'w0003', hk: 'サㅗ', rom: 'so', en: 'warm', type: 'word', sub: 'adjective', desc: 'Sample definition', level: 'common' }),
+  e({ id: 'w0004', hk: 'ンㅔ', rom: 'ne', type: 'grammar', sub: 'particle', desc: 'Sample note: how a particle is used' }),
+  e({ id: 'w0005', hk: 'ハㅏ タㅜ', rom: 'ha tu', en: 'good morning', type: 'phrase', sub: 'greeting', desc: 'Sample definition' }),
+  e({ id: 'w0006', hk: 'ㄹㅗ', rom: 'lo', type: 'fact', sub: 'culture', desc: 'Sample fact about Hankanese' }),
+  e({ id: 'w0007', hk: 'ㄹㅣ', rom: 'li', en: 'water', type: 'word', sub: 'noun', desc: 'Sample definition', tags: ['v2', 'nature'] }),
 ]
+export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))

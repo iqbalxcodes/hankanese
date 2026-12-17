@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
-import { LETTERS, ROWS, ENTRIES } from './data'
+import { LETTERS, ROWS, ENTRIES, BY_ID } from './data'
 import { compose, decompose, blockIndex } from './hankan'
 import flag from './flag.png'
 import './styles.css'
 
 const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
+// teks asli tetap ada di DOM (bisa Ctrl+F & copy), blok cuma digambar di atasnya
 const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
   const raw = decompose(ch)
   return raw === ch ? ch : <span key={i} className={`syl n${raw.length}`} data-b={ch}><span>{raw}</span></span>
@@ -69,8 +70,8 @@ function Layout() {
 }
 
 // urutan kolom: mode Hankan = script dulu, English = script setelah IPA
-const Head = ({ e, hk }) => {
-  const s = <b className="hks" key="s"><Blocks text={e.hk} /></b>, r = <b key="r">{e.rom}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
+const Head = ({ e, hk, word = e.rom }) => {
+  const s = <b className="hks" key="s"><Blocks text={e.hk} /></b>, r = <b key="r">{word}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
   return hk ? [s, r, i] : [r, i, s]
 }
 
@@ -78,7 +79,7 @@ function Home() {
   const { hk } = useOutletContext()
   const [kind, setKind] = useState('word')
   const [n, setN] = useState(0)
-  const list = ENTRIES.filter(e => e.type === kind)
+  const list = ENTRIES.filter(e => e.type === kind && e.status === 'active')
   const e = list[n % list.length]
   return <section className="hero">
     <div className="intro">
@@ -93,7 +94,7 @@ function Home() {
         </select>
         <button className="dice" aria-label="Random entry" onClick={() => setN(n + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1)))}>🎲</button>
       </div>
-      <div className="head"><Head e={e} hk={hk} /></div>
+      <div className="head"><Head e={e} hk={hk} word={e.en || e.rom} /></div>
       <p><b>Definition</b> {e.desc}</p>
       <p><b>Notes</b> {e.sub}. More detail arrives with the full dictionary file.</p>
     </article>
@@ -104,7 +105,7 @@ function Dictionary() {
   const { hk, q } = useOutletContext()
   const [on, setOn] = useState(['core', 'common'])
   const t = q.trim().toLowerCase()
-  const hits = ENTRIES.filter(e => [e.hk, e.rom, e.desc].join(' ').toLowerCase().includes(t))
+  const hits = ENTRIES.filter(e => [e.hk, e.rom, e.en, e.desc, ...e.tags].join(' ').toLowerCase().includes(t))
   return <section>
     <div className="filters">
       {['core', 'common', 'uncommon', 'obscure'].map(f =>
@@ -113,7 +114,14 @@ function Dictionary() {
       {['List', 'A–Z by usage', 'Hankana'].map(o => <select key={o} aria-label={o}><option>{o}</option></select>)}
     </div>
     <ul className="results">
-      {hits.map(e => <li key={e.rom}><Head e={e} hk={hk} /><em className={e.type}>{e.type}</em><small>{e.sub}</small><span>{e.desc}</span></li>)}
+      {hits.map(e => {
+        const next = BY_ID[e.replacedBy]
+        return <li key={e.id}>
+          <Head e={e} hk={hk} /><em className={e.type}>{e.type}</em><small>{[e.sub, ...e.tags].join(' · ')}</small>
+          <span>{e.en && <b>{e.en}. </b>}{e.desc}</span>
+          {e.status === 'obsolete' && <small>Old word{next && <>, now: <Blocks text={next.hk} /> {next.rom}</>}</small>}
+        </li>
+      })}
       {!hits.length && <li>No entry matches “{compose(q)}” yet. Try another spelling.</li>}
     </ul>
   </section>
