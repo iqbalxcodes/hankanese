@@ -135,9 +135,9 @@ const Script = () => {
   const { hk } = useOutletContext()
   return <section>
     <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
-  <div className="letters">
-    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{ipa}/</span><span><Blocks text={name} /></span></div>)}
-  </div>
+    <div className="letters">
+      {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+    </div>
   </section>
 }
 

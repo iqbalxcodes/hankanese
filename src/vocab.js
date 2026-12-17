@@ -17,7 +17,7 @@ const TOPICS = {
 }
 
 const ROM = Object.fromEntries('エ: キ:kh コ:g サ:s ス:j セ:ts タ:t チ:ch テ:d ハ:h ヒ:p フ:f ヘ:b ム:m ヨ:y ロ:r ワ:w ン:n ㄹ:l ㅇ:ng 力:k ㅏ:a ㅐ:ae ㅑ:wa ㅒ:yu ㅓ:eo ㅔ:e ㅕ:au ㅖ:ye ㅗ:o ㅛ:uo ㅜ:u ㅠ:aw ㅡ:eu ㅣ:i'.split(' ').map(p => p.split(':')))
-export const toRom = text => [...compose(text)].map(b => [...decompose(b)].map(c => ROM[c] ?? c).join('')).join('')
+export const toRom = text => [...compose(text)].map(b => [...decompose(b)].map((c, i, s) => i === 0 && c === 'ㅇ' && s.length > 1 ? '' : ROM[c] ?? c).join('')).join('')
 
 export const fixHk = s => ROMAN[s] ?? s.replace(/[八匕口工l]/g, c => TYPO[c])
 

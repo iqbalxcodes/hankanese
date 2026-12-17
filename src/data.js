@@ -15,7 +15,7 @@ const FINAL = { 力: 'k̚', コ: 'k̚', キ: 'k̚', タ: 't̚', テ: 't̚', チ:
 
 export const toIPA = text => '/' + [...compose(text)].map(block => {
   const [a, b, f] = decompose(block)
-  return (IPA[a] ?? a) + (b ? IPA[b] : '') + (f ? FINAL[f] ?? IPA[f] : '')
+  return (a === 'ㅇ' && b ? '' : IPA[a] ?? a) + (b ? IPA[b] : '') + (f ? FINAL[f] ?? IPA[f] : '')
 }).join('') + '/'
 
 // baris: [normal, shift] — mengikuti layout on-screen (.kvks)
@@ -27,8 +27,7 @@ export const ROWS = [
   row('セキチㅇヘンム'),
 ]
 
-// kamus dibaca dari src/vocab.csv
-// istilah antarmuka: v2 tapi bukan bagian 300 kata inti
+// kamus: v1 + v2 inti, istilah antarmuka, dan kata gabungan
 const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(e => ({ ...e, level: 'common' }))
 const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => ({ ...e, level: 'common', tags: [...e.tags, 'compound'] }))
 export const ENTRIES = [...evolve(parseVocab(raw, toIPA), parseVocab(raw2, toIPA, 'n', 'v2')), ...ui, ...compound].sort((a, b) => a.en.localeCompare(b.en))
