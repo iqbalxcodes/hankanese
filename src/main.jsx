@@ -95,8 +95,8 @@ function Home() {
         <button className="dice" aria-label="Random entry" onClick={() => setN(n + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1)))}>🎲</button>
       </div>
       <div className="head"><Head e={e} hk={hk} word={e.en || e.rom} /></div>
-      <p><b>Definition</b> {e.desc}</p>
-      <p><b>Notes</b> {e.sub}. More detail arrives with the full dictionary file.</p>
+      <p><b>Definition</b> {e.desc || e.en}</p>
+      <p><b>Notes</b> {e.sub}</p>
     </article>
   </section>
 }
