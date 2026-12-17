@@ -1,6 +1,7 @@
 import { compose, decompose } from './hankan.js'
-import { parseVocab } from './vocab.js'
+import { parseVocab, evolve } from './vocab.js'
 import raw from './vocab.csv?raw'
+import raw2 from './vocab-v2.csv?raw'
 
 // [glyph, IPA, nama]
 export const LETTERS = `エ ʔ エㅏㅣン,キ kʰ ㅇㅔキ,コ g コㅔ,サ s ㅇㅔサ,ス d͡ʑ スㅔ,セ t͡s セㅔテ,タ t タㅔ,チ t͡ɕ チㅔ,テ d テㅔ,ハ h ハㅏ,ヒ p ヒㅔ,フ ɸ ㅇㅔフ,ヘ b ヘㅔ,ム m ㅇㅔム,ヨ j ヨㅔ,ロ ɾ ㅇㅔロ,ワ ɰ ワㅔ,ン n ㅇㅔン,ㄹ l ㅇㅔㄹ,ㅇ ŋ ㅇㅣㅡㅇ,力 k 力ㅏ,ㅏ a ㅏ,ㅐ ɛ ㅐ,ㅑ wa ㅑ,ㅒ y ㅒ,ㅓ ʌ ㅓ,ㅔ e ㅔ,ㅕ au ㅕ,ㅖ je ㅖ,ㅗ o ㅗ,ㅛ uo ㅛ,ㅜ u ㅜ,ㅠ ɔ ㅠ,ㅡ ɯ ㅡ,ㅣ i ㅣ`
@@ -25,5 +26,5 @@ export const ROWS = [
 ]
 
 // kamus dibaca dari src/vocab.csv
-export const ENTRIES = parseVocab(raw, toIPA)
+export const ENTRIES = evolve(parseVocab(raw, toIPA), parseVocab(raw2, toIPA, 'n', 'v2'))
 export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))

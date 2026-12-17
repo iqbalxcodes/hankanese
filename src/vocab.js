@@ -22,7 +22,7 @@ export const toRom = text => [...compose(text)].map(b => [...decompose(b)].map(c
 export const fixHk = s => ROMAN[s] ?? s.replace(/[八匕口工l]/g, c => TYPO[c])
 
 // baris: hk,english,POS[,tags[,status[,replacedBy]]]   tags dipisah ;
-export function parseVocab(raw, toIPA) {
+export function parseVocab(raw, toIPA, prefix = 'w', version = 'v1') {
   const seen = new Set()
   const out = []
   for (const line of raw.split(/\r?\n/)) {
@@ -35,12 +35,27 @@ export function parseVocab(raw, toIPA) {
     seen.add(key)
     const topics = Object.keys(TOPICS).filter(t => TOPICS[t].split(',').includes(en.toLowerCase()))
     out.push({
-      id: 'w' + String(out.length + 1).padStart(4, '0'),
+      id: prefix + String(out.length + 1).padStart(4, '0'),
       hk, rom: toRom(hk), ipa: toIPA(hk), en, desc: '',
       type: TYPE[pos] ?? 'word', sub: POS[pos] ?? pos, level: 'core',
       status: status?.trim() || 'active', replacedBy: replacedBy?.trim() || '',
-      tags: [...(tags?.trim() ? tags.trim().split(';') : ['v1']), ...topics],
+      tags: [...(tags?.trim() ? tags.trim().split(';') : [version]), ...topics],
     })
+  }
+  return out.sort((a, b) => a.en.localeCompare(b.en))
+}
+
+// v2 (inti) berevolusi dari v1: bentuk sama = digabung, beda = v1 jadi obsolete
+export function evolve(v1, v2) {
+  const out = v1.map(e => ({ ...e, level: 'common' }))
+  for (const n of v2) {
+    const names = n.en.toLowerCase().split('; ')
+    const old = out.filter(o => o.id.startsWith('w') && names.includes(o.en.toLowerCase()))
+    const same = old.filter(o => o.hk === n.hk)
+    same.forEach(o => { o.level = 'core'; o.status = 'active'; o.replacedBy = ''; o.tags = [...o.tags, 'v2'] })
+    if (!same.length) out.push(n)
+    old.filter(o => o.hk !== n.hk && o.sub === n.sub)
+      .forEach(o => { o.status = 'obsolete'; o.replacedBy = (same[0] ?? n).id })
   }
   return out.sort((a, b) => a.en.localeCompare(b.en))
 }
