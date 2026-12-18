@@ -3,7 +3,8 @@ import math
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-R = 31  # setengah tebal garis; ubah di sini kalau mau lebih tipis/tebal
+R = 31   # setengah tebal garis; ubah di sini kalau mau lebih tipis/tebal
+RS = 26  # lebih tipis untuk konsonan-vokal-konsonan dengan vokal mendatar (ㅗ ㅜ ㅡ), supaya tidak sesak
 C = 'エキコサスセタチテハヒフヘムヨロワンㄹㅇ力'  # urutan harus sama dengan src/hankan.js
 V = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅣㅗㅛㅜㅠㅡ'
 
@@ -66,7 +67,7 @@ def lines(ch):
         yield out
 
 # garis digambar SETELAH diskalakan, jadi tebalnya selalu sama
-def draw(ch, box):
+def draw(ch, box, R=R):
     x0, y0, x1, y1 = box
     pen = TTGlyphPen(None)
     k = R / math.cos(math.pi / 8)
@@ -91,8 +92,8 @@ def draw(ch, box):
 LAYOUT = {
   (True, False):  [(70, 0, 530, 760), (610, -60, 970, 820)],
   (True, True):   [(80, 430, 530, 830), (610, 370, 970, 850), (170, -80, 830, 260)],
-  (False, False): [(180, 400, 820, 830), (90, -80, 910, 260)],
-  (False, True):  [(220, 590, 780, 840), (90, 290, 910, 500), (220, -80, 780, 180)],
+  (False, False): [(150, 355, 850, 850), (110, -90, 890, 240)],
+  (False, True):  [(170, 535, 830, 870), (120, 330, 880, 480), (170, -110, 830, 235)],
 }
 
 glyphs, cmap, parts = {'.notdef': TTGlyphPen(None).glyph()}, {}, {}
@@ -100,17 +101,17 @@ for i, ch in enumerate(C + V):  # huruf tunggal
     glyphs[f'u{i}'] = draw(ch, (110, -40, 890, 800))
     cmap[ord(ch)] = f'u{i}'
 
-def part(ch, box):
-    if (ch, box) not in parts:
-        parts[ch, box] = name = f'p{len(parts)}'
-        glyphs[name] = draw(ch, box)
-    return parts[ch, box]
+def part(ch, box, r=R):
+    if (ch, box, r) not in parts:
+        parts[ch, box, r] = name = f'p{len(parts)}'
+        glyphs[name] = draw(ch, box, r)
+    return parts[ch, box, r]
 
 for ci, c in enumerate(C):
     for vi, v in enumerate(V):
         for fi, f in enumerate([''] + list(C)):
             boxes = LAYOUT[vi < 9, bool(f)]
-            names = [part(ch, box) for ch, box in zip([c, v, f], boxes) if ch]
+            names = [part(ch, box, RS if vi >= 9 and f else R) for ch, box in zip([c, v, f], boxes) if ch]
             pen = TTGlyphPen(glyphs)
             for n in names:
                 pen.addComponent(n, (1, 0, 0, 1, 0, 0))
