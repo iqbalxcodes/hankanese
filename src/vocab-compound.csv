@@ -16,7 +16,7 @@
 サㅏ ハㅐ,beach,N
 テㅓㅇ ハㅐ,island,N
 テㅓㅇ サㅏ,desert,N
-テㅓㅇ ムㅣ,farm,N
+テㅓㅇ ヘㅏヒ,farm,N
 テㅓㅇ ハㅑ,garden,N
 テㅓㅇ チㅗ,field,N
 テㅓㅇ スㅖ,swamp,N
@@ -49,9 +49,8 @@
 ヒㅔタ ムㅗ力,branch,N
 タㅜムㅗㅇ ムㅗ力,trunk,N
 ヒㅣ ムㅗ力,bark,N
-サㅏ ムㅣ,flour,N
+サㅏ ヘㅏヒ,flour,N
 ヨㅔム タㅗタ,sugar,N
-ムㅣ スㅏㅇ,noodle,N
 ムㅓ力 サㅏㅇ,breakfast,N
 ムㅓ力 ヘㅏム,dinner,N
 ムㅓ力 サㅣヒ,snack,N
@@ -223,7 +222,7 @@
 ヘㅏンヨㅜ 力ㅗン,partner,N
 テㅕㅇ 力ㅗン,boss,N
 ㄹㅏㅇ 力ㅗン,worker,N
-ㄹㅏㅇ ムㅣ,farmer,N
+ㄹㅏㅇ ヘㅏヒ,farmer,N
 ㄹㅏㅇ ヒㅏㄹㅏ,fisher,N
 ㄹㅏㅇ ムㅔタ,seller,N
 ㄹㅏㅇ ムㅐㅇ,buyer,N
@@ -420,3 +419,4 @@
 エㅣヒ ヒㅛㄹ,bitter,ADJ
 エㅣヒ コㅑ,sour,ADJ
 エㅣヒ ヨㅔム,salty,ADJ
+ムㅣ,noodle,N
