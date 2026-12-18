@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
-import { LETTERS, ROWS, ENTRIES, BY_ID } from './data'
+import { LETTERS, ROWS, ENTRIES, BY_ID, toIPA } from './data'
+import { toRom } from './vocab'
+import { RULES } from './grammar'
 import { compose, decompose, blockIndex } from './hankan'
 import { HK } from './i18n'
 import flag from './flag.png'
@@ -131,13 +133,30 @@ function Dictionary() {
   </section>
 }
 
+const fx = hk => ({ hk, rom: toRom(hk), ipa: toIPA(hk) })
+
+const Grammar = () => {
+  const { hk } = useOutletContext()
+  return <section>
+    <h1>{tr(hk, 'Grammar')}</h1>
+    <div className="rules">
+      {RULES.map(r => <article key={r.id} className="rule">
+        <h2>{r.title}</h2>
+        {r.hk && <div className="head"><Head e={fx(r.hk)} hk={hk} /><em className="grammar">{tr(hk, 'grammar')}</em><small>{tr(hk, r.sub)}</small></div>}
+        <p>{r.note}</p>
+        <ul className="ex">{r.ex.map(([x, en]) => <li key={x}><Head e={fx(x)} hk={hk} /><span>{en}</span></li>)}</ul>
+      </article>)}
+    </div>
+  </section>
+}
+
 const Script = () => {
   const { hk } = useOutletContext()
   return <section>
     <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
-    <div className="letters">
-      {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
-    </div>
+  <div className="letters">
+    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+  </div>
   </section>
 }
 
@@ -221,7 +240,7 @@ const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/', element: <Home /> },
   { path: '/dictionary', element: <Dictionary /> },
   { path: '/script', element: <Script /> },
-  { path: '/grammar', element: <Soon name="Grammar" /> },
+  { path: '/grammar', element: <Grammar /> },
   { path: '/phrase', element: <Soon name="Phrase" /> },
   { path: '*', element: <Home /> },
 ] }])
