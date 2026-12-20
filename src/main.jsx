@@ -125,6 +125,7 @@ function Dictionary() {
         return <li key={e.id}>
           <Head e={e} hk={hk} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{e.en}. </b>}{e.desc}</span>
+          {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
           {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
         </li>
       })}

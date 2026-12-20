@@ -28,7 +28,14 @@ export const ROWS = [
 ]
 
 // kamus: v1 + v2 inti, istilah antarmuka, dan kata gabungan
-const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(e => ({ ...e, level: 'common' }))
-const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => ({ ...e, level: 'common', tags: [...e.tags, 'compound'] }))
-export const ENTRIES = [...evolve(parseVocab(raw, toIPA), parseVocab(raw2, toIPA, 'n', 'v2')), ...ui, ...compound].sort((a, b) => a.en.localeCompare(b.en))
+const v2 = parseVocab(raw2, toIPA, 'n', 'v2')
+// kata inti: bentuk Hankan -> arti Inggris (untuk menunjukkan penyusun kata gabungan)
+const CORE = Object.fromEntries(v2.map(e => [e.hk, e.en.split('; ')[0]]))
+const withParts = e => {
+  const parts = e.hk.split(' ').map(h => [h, CORE[h]])
+  return parts.length > 1 && parts.every(p => p[1]) ? { ...e, parts } : e
+}
+const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(e => withParts({ ...e, level: 'common' }))
+const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => withParts({ ...e, level: 'common', tags: [...e.tags, 'compound'] }))
+export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound].sort((a, b) => a.en.localeCompare(b.en))
 export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))

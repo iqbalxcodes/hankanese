@@ -72,3 +72,4 @@ header{gap:8px;flex-wrap:wrap}.brand{margin-right:auto}nav{order:3;width:100%;bo
 .ex li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line)}
 .ex .head{margin:0}.ex>li>span{color:var(--seed)}
 .results .hks,.ex .hks{font-size:1.6em}.ex .head{font-size:1rem}
+.parts{flex-basis:100%;color:var(--seed)}.parts .syl{font-size:1.3em}
