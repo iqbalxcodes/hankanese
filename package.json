@@ -2,7 +2,21 @@
   "name": "hankanese",
   "private": true,
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1", "react-router-dom": "^6.30.1" },
-  "devDependencies": { "vite": "^6.3.5", "@vitejs/plugin-react": "^4.5.0" }
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node check.mjs",
+    "postinstall": "node scripts/copy-voice.mjs"
+  },
+  "dependencies": {
+    "@echogarden/espeak-ng-emscripten": "^0.3.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.5.0",
+    "vite": "^6.3.5"
+  }
 }

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES, BY_ID, toIPA } from './data'
 import { toRom } from './vocab'
+import { speak, planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
 import { compose, decompose, blockIndex } from './hankan'
 import { HK } from './i18n'
@@ -18,6 +19,12 @@ const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
 // mode Hankan: tr = blok yang bisa di-Ctrl+F, txt = string biasa (placeholder, option)
 const tr = (hk, k) => hk && HK[k] ? <Blocks text={HK[k]} /> : k
 const txt = (hk, k) => hk && HK[k] ? compose(HK[k]) : k
+// tombol suara: mesin eSpeak (±24 MB) baru diunduh saat pertama kali diklik
+const Say = ({ plan }) => {
+  const [busy, setBusy] = useState(false)
+  return <button className="say" aria-label="Play pronunciation" disabled={busy}
+    onClick={() => { setBusy(true); speak(plan()).catch(console.error).finally(() => setBusy(false)) }}>{busy ? '…' : '🔊'}</button>
+}
 const Go = p => <Link viewTransition {...p} />
 
 function Layout() {
@@ -100,7 +107,7 @@ function Home() {
         </select>
         <button className="dice" aria-label="Random entry" onClick={() => setN(n + 1 + Math.floor(Math.random() * Math.max(1, list.length - 1)))}>🎲</button>
       </div>
-      <div className="head"><Head e={e} hk={hk} word={e.en || e.rom} /></div>
+      <div className="head"><Head e={e} hk={hk} word={e.en || e.rom} /><Say plan={() => planWord(e.hk)} /></div>
       <p><b>{tr(hk, 'Definition')}</b> {e.desc || e.en}</p>
       <p><b>{tr(hk, 'Notes')}</b> {tr(hk, e.sub)}</p>
     </article>
@@ -123,7 +130,7 @@ function Dictionary() {
       {hits.map(e => {
         const next = BY_ID[e.replacedBy]
         return <li key={e.id}>
-          <Head e={e} hk={hk} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
+          <Head e={e} hk={hk} /><Say plan={() => planWord(e.hk)} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{e.en}. </b>}{e.desc}</span>
           {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
           {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
@@ -156,7 +163,7 @@ const Script = () => {
   return <section>
     <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
   <div className="letters">
-    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+    {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
   </div>
   </section>
 }
