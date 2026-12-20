@@ -36,10 +36,26 @@ const load = async () => {
     const init = (await import(/* @vite-ignore */ url)).default
     const m = await init({ locateFile: f => new URL('espeak/' + f, document.baseURI).href })
     const w = new m.eSpeakNGWorker()
-    w.set_rate(130)
+    w.set_rate(150)
+    w.set_range(10) // nada datar: bawaan eSpeak menurunkan nada di tiap suku kata, jadi terdengar patah-patah
     return w
   })()
   return engine
+}
+
+// buang hening di ujung, beri fade pendek, samakan volume antar suku kata
+function tidy(a) {
+  let peak = 0
+  for (const x of a) peak = Math.max(peak, Math.abs(x))
+  const th = peak * 0.04
+  let s = 0, e = a.length
+  while (s < e && Math.abs(a[s]) < th) s++
+  while (e > s && Math.abs(a[e - 1]) < th) e--
+  s = Math.max(0, s - 220); e = Math.min(a.length, e + 330) // sisakan ±10 ms dan ±15 ms
+  const o = Float32Array.from(a.subarray(s, e), x => x / peak * 0.85)
+  const f = Math.min(130, o.length >> 2)
+  for (let i = 0; i < f; i++) { o[i] *= i / f; o[o.length - 1 - i] *= i / f }
+  return o
 }
 
 const cache = new Map()
@@ -48,11 +64,11 @@ async function render(w, { voice, text }) {
   if (!cache.has(key)) {
     w.set_voice(voice)
     const parts = []
-    w.synthesize(text, a => parts.push(a))
+    w.synthesize(text, a => { parts.push(a) }) // callback tidak boleh mengembalikan nilai: nilai benar = hentikan sintesis
     const out = new Int16Array(parts.reduce((n, p) => n + p.length, 0))
     let i = 0
     for (const p of parts) { out.set(p, i); i += p.length }
-    cache.set(key, out)
+    cache.set(key, tidy(out))
   }
   return cache.get(key)
 }
@@ -66,13 +82,13 @@ export async function speak(plans) {
   const list = Array.isArray(plans[0]) ? plans : [plans]
   const chunks = []
   for (const word of list) {
-    for (const s of word) chunks.push(await render(w, s), new Int16Array(rate * 0.02))
-    chunks.push(new Int16Array(rate * 0.18))
+    for (const s of word) chunks.push(await render(w, s), new Float32Array(rate * 0.01))
+    chunks.push(new Float32Array(rate * 0.2))
   }
   const buf = ctx.createBuffer(1, chunks.reduce((n, c) => n + c.length, 0), rate)
   const data = buf.getChannelData(0)
   let i = 0
-  for (const c of chunks) { for (let k = 0; k < c.length; k++) data[i + k] = c[k] / 32768; i += c.length }
+  for (const c of chunks) { data.set(c, i); i += c.length }
   const src = ctx.createBufferSource()
   src.buffer = buf
   src.connect(ctx.destination)
