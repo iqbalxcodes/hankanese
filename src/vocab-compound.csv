@@ -689,3 +689,53 @@
 ムㅣㅇ チㅔ力,title,N
 ㄹㅏㅇ 力ㅏㅇ ヒㅖン,interpreter,N
 ㄹㅏㅇ ㄹㅗ,guide,N
+サㅣㅇ ヒㅣタ,consonant,N,v2;writing
+サㅣㅇ ハㅔタ,vowel,N,v2;writing
+サㅓㅇ エㅣタ,syllable,N,v2;writing
+サㅣㅇ サㅔ力,syllable block,N,v2;writing
+サㅣㅇ エㅗタ,font,N,v2;writing
+サㅣㅇ スㅣ力,plain letter,N,v2;writing
+サㅣㅇ タㅣㅇ,stop consonant,N,v2;writing
+サㅣㅇ ンㅣコㅛ,katakana,PPR,v2;writing
+サㅣㅇ ハㅏンコㅛ,Hangul,PPR,v2;writing
+サㅣㅇ セハㅗㅇコㅛ,Han character,PPR,v2;writing
+サㅓㅇ ㄹㅣㅇ,silent,ADJ,v2;sound
+サㅓㅇ ワㅏタ,final sound,N,v2;sound
+サㅓㅇ サㅣム,sound inventory,N,v2;sound
+チㅜㄹ ワㅐㅇ,release,V,v2;sound
+フㅏㅇ サㅜㅇ,stack,V,v2;tech
+フㅏㅇ ㄹㅐ,store,V,v2;tech
+ハㅏム ンㅣ,copy,V,v2;tech
+フㅏㅇ 力ㅣンヒㅔン,paste,V,v2;tech
+ハㅏム エㅣタ,join,V,v2;language
+ムㅏㅇ セㅗ ヒㅖン,conjugation,N,v2;linguistics
+ムㅏㅇ ムㅗタ力ㅏン ヒㅖン,declension,N,v2;linguistics
+ムㅏㅇ ヘㅜタ,negation,N,v2;linguistics
+ムㅏㅇ ㄹㅗ,word order,N,v2;linguistics
+ㄹㅏㅇ セㅗ,subject,N,v2;linguistics
+ムㅗタ力ㅏン セㅗ,object,N,v2;linguistics
+ムㅏㅇ コㅔン,core word,N,v2;linguistics
+ムㅏㅇ テㅕㅇ,main word,N,v2;linguistics
+ムㅏㅇ チㅣヒ,vocabulary,N,v2;linguistics
+サㅣン ヒㅖン,version,N,v2;language
+サㅣ力ㅏン ワㅗㅇ,era,N,v2;time
+ㄹㅕ ワㅏタ,obsolete,ADJ,v2;language
+ヘㅖタ チㅗサㅗ力,replacement,N,v2;language
+サㅗン ハㅐㅇ,point to,V,v2;language
+ㄹㅕ ムㅔ,classical,ADJ,v2;language
+チㅏン ムㅔ,poetic,ADJ,v2;language
+スㅏヒ フㅏㅇ,set aside,V,v2;language
+ハㅑ スㅖ,lotus,N,v2;nature
+ンㅗ力 スㅏㅇ,crane,N,v2;animal
+ムㅣㅇ 力ㅏスㅜ力,family name,N,v2;people
+エㅣタ スㅣ力,single,ADJ,v2;number
+エㅏサㅣエㅏ サㅜㅇ 力ㅏン,East Asia,PPR,v2;place
+エㅜヨㅔン ンㅣコㅛ,Japanese,PPR,v2;language
+エㅜヨㅔン ハㅏンコㅛ,Korean,PPR,v2;language
+エㅜヨㅔン セハㅗㅇコㅛ,Mandarin,PPR,v2;language
+エㅜヨㅔン コㅗㅇ,Cantonese,PPR,v2;language
+エㅜヨㅔン ハㅗㅇキㅣㅇ,Hokkien,PPR,v2;language
+エㅜヨㅔン ハㅏ力,Hakka,PPR,v2;language
+エㅜヨㅔン フㅖタンㅏム,Vietnamese,PPR,v2;language
+エㅜヨㅔン タㅏヨコㅛ,Thai,PPR,v2;language
+エㅜヨㅔン ヨㅣンンㅣ,Indonesian,PPR,v2;language

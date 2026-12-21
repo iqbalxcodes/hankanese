@@ -6,6 +6,7 @@ import rawUi from './vocab-ui.csv?raw'
 import rawC from './vocab-compound.csv?raw'
 import rawK from './vocab-classical.csv?raw'
 import { RULES } from './grammar.js'
+import { FACTS } from './wiki.js'
 
 // [glyph, IPA, nama]
 export const LETTERS = `エ ʔ エㅏㅣン,キ kʰ ㅇㅔキ,コ g コㅔ,サ s ㅇㅔサ,ス d͡ʑ スㅔ,セ t͡s セㅔテ,タ t タㅔ,チ t͡ɕ チㅔ,テ d テㅔ,ハ h ハㅏ,ヒ p ヒㅔ,フ ɸ ㅇㅔフ,ヘ b ヘㅔ,ム m ㅇㅔム,ヨ j ヨㅔ,ロ ɾ ㅇㅔロ,ワ ɰ ワㅔ,ン n ㅇㅔン,ㄹ l ㅇㅔㄹ,ㅇ ŋ ㅇㅣㅡㅇ,力 k 力ㅏ,ㅏ a ㅏ,ㅐ ɛ ㅐ,ㅑ wa ㅑ,ㅒ y ㅒ,ㅓ ʌ ㅓ,ㅔ e ㅔ,ㅕ au ㅕ,ㅖ je ㅖ,ㅗ o ㅗ,ㅛ uo ㅛ,ㅜ u ㅜ,ㅠ ɔ ㅠ,ㅡ ɯ ㅡ,ㅣ i ㅣ`
@@ -49,6 +50,10 @@ const rules = RULES.map(r => {
     extra: r.ex.map(([x, en]) => x + ' ' + en).join(' ') }
 })
 
+const wiki = FACTS.map(f => ({ id: 'f_' + f.id, hk: f.hk, rom: toRom(f.hk), ipa: toIPA(f.hk), en: f.title, desc: f.text,
+  type: 'wiki', sub: 'fact', status: 'active', replacedBy: '', tags: ['wiki'], core: true }))
+
+  
 // tingkat (bisa lebih dari satu): core = 300 kata inti v2; common = semua v2; uncommon = v1; obscure = v1 yang sudah digantikan
 const levelsOf = e => e.core ? ['core', 'common'] : e.tags.includes('v2') ? ['common'] : e.status === 'obsolete' ? ['obscure'] : ['uncommon']
 export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound, ...classical, ...rules]
