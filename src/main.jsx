@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
-import { LETTERS, ROWS, ENTRIES, BY_ID, toIPA } from './data'
+import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA } from './data'
 import { toRom } from './vocab'
 import { speak, planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
@@ -116,18 +116,12 @@ function Home() {
 
 function Dictionary() {
   const { hk, q } = useOutletContext()
-  const [on, setOn] = useState(['core', 'common'])
-  const [tagsOn, setTagsOn] = useState([])
-  const flip = (list, set, x) => set(list.includes(x) ? list.filter(y => y !== x) : [...list, x])
+  const [sel, setSel] = useState([]) // tag terpilih; kosong = tampilkan semua
   const t = q.trim().toLowerCase()
-  const hits = ENTRIES.filter(e => (tagsOn.length ? tagsOn.some(x => e.tags.includes(x)) : e.levels.some(l => on.includes(l))) && [e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t))
+  const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) && [e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t))
   return <section>
     <div className="filters">
-      {['core', 'common', 'uncommon', 'obscure'].map(f =>
-        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => flip(on, setOn, f)}>{tr(hk, f)}</button>)}
-      <i />
-      {['name', 'family-name'].map(f =>
-        <button key={f} className="chip tag" aria-pressed={tagsOn.includes(f)} onClick={() => flip(tagsOn, setTagsOn, f)}>{tr(hk, f)}</button>)}
+      {TAGS.map(f => <button key={f} className="chip" aria-pressed={sel.includes(f)} onClick={() => setSel(sel.includes(f) ? sel.filter(y => y !== f) : [...sel, f])}>{tr(hk, f)}</button>)}
       <span />
       {['List', 'A–Z by usage'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
     </div>

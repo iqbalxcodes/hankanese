@@ -52,5 +52,11 @@ const rules = RULES.map(r => {
 // tingkat (bisa lebih dari satu): core = 300 kata inti v2; common = semua v2; uncommon = v1; obscure = v1 yang sudah digantikan
 const levelsOf = e => e.core ? ['core', 'common'] : e.tags.includes('v2') ? ['common'] : e.status === 'obsolete' ? ['obscure'] : ['uncommon']
 export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound, ...classical, ...rules]
-  .map(e => ({ ...e, levels: levelsOf(e) })).sort((a, b) => a.en.localeCompare(b.en))
+  .map(e => { const levels = levelsOf(e); return { ...e, levels, all: [...levels, ...e.tags] } }).sort((a, b) => a.en.localeCompare(b.en))
 export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))
+
+// semua tag untuk baris filter: tingkat dulu, lalu tag penting, lalu sisanya menurut jumlah
+const count = {}
+for (const e of ENTRIES) for (const t of e.all) count[t] = (count[t] || 0) + 1
+const first = ['core', 'common', 'uncommon', 'obscure', 'name', 'family-name', 'classical', 'poetic', 'compound', 'grammar', 'v1', 'v2']
+export const TAGS = [...first.filter(t => count[t]), ...Object.keys(count).filter(t => !first.includes(t)).sort((a, b) => count[b] - count[a])]
