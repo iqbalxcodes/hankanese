@@ -4,6 +4,7 @@ import raw from './vocab.csv?raw'
 import raw2 from './vocab-v2.csv?raw'
 import rawUi from './vocab-ui.csv?raw'
 import rawC from './vocab-compound.csv?raw'
+import rawK from './vocab-classical.csv?raw'
 
 // [glyph, IPA, nama]
 export const LETTERS = `エ ʔ エㅏㅣン,キ kʰ ㅇㅔキ,コ g コㅔ,サ s ㅇㅔサ,ス d͡ʑ スㅔ,セ t͡s セㅔテ,タ t タㅔ,チ t͡ɕ チㅔ,テ d テㅔ,ハ h ハㅏ,ヒ p ヒㅔ,フ ɸ ㅇㅔフ,ヘ b ヘㅔ,ム m ㅇㅔム,ヨ j ヨㅔ,ロ ɾ ㅇㅔロ,ワ ɰ ワㅔ,ン n ㅇㅔン,ㄹ l ㅇㅔㄹ,ㅇ ŋ ㅇㅣㅡㅇ,力 k 力ㅏ,ㅏ a ㅏ,ㅐ ɛ ㅐ,ㅑ wa ㅑ,ㅒ y ㅒ,ㅓ ʌ ㅓ,ㅔ e ㅔ,ㅕ au ㅕ,ㅖ je ㅖ,ㅗ o ㅗ,ㅛ uo ㅛ,ㅜ u ㅜ,ㅠ ɔ ㅠ,ㅡ ɯ ㅡ,ㅣ i ㅣ`
@@ -37,5 +38,7 @@ const withParts = e => {
 }
 const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(e => withParts({ ...e, level: 'common' }))
 const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => withParts({ ...e, level: 'common', tags: [...e.tags, 'compound'] }))
-export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound].sort((a, b) => a.en.localeCompare(b.en))
+// kata klasik / puitis untuk nama (tag: name, family-name)
+const classical = parseVocab(rawK, toIPA, 'k', 'v1').map(e => ({ ...e, level: 'common' }))
+export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound, ...classical].sort((a, b) => a.en.localeCompare(b.en))
 export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))
