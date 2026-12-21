@@ -37,10 +37,10 @@ function Layout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const page = pathname.split('/')[1] || 'home'
-  const toDict = () => page !== 'dictionary' && navigate('/dictionary', { viewTransition: true })
+  const toSearch = () => page !== 'search' && navigate('/search', { viewTransition: true })
 
   // tombol kaca pembesar: ke kamus lalu fokus ke kolom pencarian
-  const goSearch = () => { toDict(); setFocusNext(true) }
+  const goSearch = () => { toSearch(); setFocusNext(true) }
   useEffect(() => { if (focusNext && input.current) { input.current.focus(); setFocusNext(false) } }, [focusNext, page])
 
   // edit selalu di teks asli, lalu digambar ulang sebagai blok
@@ -50,7 +50,7 @@ function Layout() {
     const i = blockIndex(el.value, caret)
     el.setSelectionRange(i, i)
     setQ(raw)
-    if (raw) toDict()
+    if (raw) toSearch()
   }
   const type = (ch) => {
     const el = input.current
@@ -80,10 +80,10 @@ function Layout() {
       </button>
     </header>
     <main>
-      {['home', 'dictionary', 'script'].includes(page) &&
+      {['home', 'search', 'script'].includes(page) &&
         <input ref={input} className="search" type="search" defaultValue={compose(q)} inputMode={osk ? 'none' : 'search'}
           aria-label="Search" placeholder={txt(hk, 'Type English word, Hankanese word, or anything…')}
-          onClick={toDict} onInput={onInput} onCompositionEnd={onInput}
+          onClick={toSearch} onInput={onInput} onCompositionEnd={onInput}
           onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); type(null) } }} />}
       <div className="page"><Outlet context={{ hk, q }} /></div>
     </main>
@@ -123,7 +123,7 @@ function Home() {
   </section>
 }
 
-function Dictionary() {
+function Search() {
   const { hk, q } = useOutletContext()
   const [sel, setSel] = useState([]) // tag terpilih; kosong = tampilkan semua
   const t = q.trim().toLowerCase()
@@ -268,7 +268,8 @@ document.addEventListener('dragstart', e => {
 
 const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/', element: <Home /> },
-  { path: '/dictionary', element: <Dictionary /> },
+  { path: '/search', element: <Search /> },
+  { path: '/dictionary', element: <Soon name="Dictionary" /> },
   { path: '/script', element: <Script /> },
   { path: '/grammar', element: <Grammar /> },
   { path: '/phrase', element: <Soon name="Phrase" /> },

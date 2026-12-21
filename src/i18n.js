@@ -1,5 +1,6 @@
 // teks antarmuka mode Hankan; kuncinya teks Inggris
 export const HK = {
+  'Dictionary': 'チㅔ力 ムㅏㅇ',
   'dictionary': 'チㅔ力 ムㅏㅇ',
   'grammar': 'ㄹㅗ ムㅏㅇ',
   'phrase': 'ムㅏㅇ ムㅗン',
