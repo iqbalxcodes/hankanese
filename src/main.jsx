@@ -5,6 +5,7 @@ import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA } from './data'
 import { toRom } from './vocab'
 import { speak, planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
+import { FACTS } from './wiki'
 import { compose, decompose, blockIndex } from './hankan'
 import { HK } from './i18n'
 import flag from './flag.png'
@@ -31,11 +32,16 @@ function Layout() {
   const [hk, setHk] = useState(false)
   const [q, setQ] = useState('')
   const [osk, setOsk] = useState(false)
+  const [focusNext, setFocusNext] = useState(false)
   const input = useRef()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const page = pathname.split('/')[1] || 'home'
   const toDict = () => page !== 'dictionary' && navigate('/dictionary', { viewTransition: true })
+
+  // tombol kaca pembesar: ke kamus lalu fokus ke kolom pencarian
+  const goSearch = () => { toDict(); setFocusNext(true) }
+  useEffect(() => { if (focusNext && input.current) { input.current.focus(); setFocusNext(false) } }, [focusNext, page])
 
   // edit selalu di teks asli, lalu digambar ulang sebagai blok
   const show = (raw, caret) => {
@@ -64,7 +70,10 @@ function Layout() {
   return <div className={`app ${page} ${osk ? 'osk-open' : ''}`}>
     <header>
       <Go to="/" className="brand">{tr(hk, 'Hankanese')}</Go>
-      <nav>{['dictionary', 'grammar', 'phrase'].map(p => <NavLink viewTransition key={p} to={'/' + p}>{tr(hk, p)}</NavLink>)}</nav>
+      <nav>{['dictionary', 'grammar', 'phrase', 'wiki'].map(p => <NavLink viewTransition key={p} to={'/' + p}>{tr(hk, p)}</NavLink>)}</nav>
+      <button className="icon" aria-label="Search" onClick={goSearch}>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      </button>
       <button className="icon" aria-pressed={osk} aria-label="Hankan keyboard" onClick={() => setOsk(!osk)}>力</button>
       <button className="icon" onClick={() => setHk(!hk)} aria-label={hk ? 'Mode: Hankanese' : 'Mode: English'}>
         {hk ? <img src={flag} alt="" /> : <UK />}
@@ -121,9 +130,12 @@ function Dictionary() {
   const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) && [e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t))
   return <section>
     <div className="filters">
-      {TAGS.map(f => <button key={f} className="chip" aria-pressed={sel.includes(f)} onClick={() => setSel(sel.includes(f) ? sel.filter(y => y !== f) : [...sel, f])}>{tr(hk, f)}</button>)}
-      <span />
-      {['List', 'A–Z by usage'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
+      <div className="tags">
+        {TAGS.map(f => <button key={f} className="chip" aria-pressed={sel.includes(f)} onClick={() => setSel(sel.includes(f) ? sel.filter(y => y !== f) : [...sel, f])}>{tr(hk, f)}</button>)}
+      </div>
+      <div className="sorts">
+        {['List', 'A–Z by usage'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
+      </div>
     </div>
     <ul className="results">
       {hits.map(e => {
@@ -222,6 +234,16 @@ function Keyboard({ hk, type, close }) {
   </div>
 }
 
+const Wiki = () => {
+  const { hk } = useOutletContext()
+  return <section>
+    <h1>{tr(hk, 'Wiki')}</h1>
+    <div className="rules">
+      {FACTS.map(f => <article key={f.id} className="rule"><h2>{f.title}</h2><p>{f.text}</p></article>)}
+    </div>
+  </section>
+}
+
 const Soon = ({ name }) => {
   const { hk } = useOutletContext()
   return <section><h1>{tr(hk, name)}</h1><p>{tr(hk, 'This page is not written yet.')}</p></section>
@@ -250,6 +272,7 @@ const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/script', element: <Script /> },
   { path: '/grammar', element: <Grammar /> },
   { path: '/phrase', element: <Soon name="Phrase" /> },
+  { path: '/wiki', element: <Wiki /> },
   { path: '*', element: <Home /> },
 ] }])
 createRoot(document.getElementById('root')).render(<RouterProvider router={router} />)
