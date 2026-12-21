@@ -6,7 +6,7 @@ const ROMAN = { Kar: '力ㅏㄹ', Han: 'ハㅏン', Yongham: 'ヨㅗㅇハㅏム
 const TYPO = { 八: 'ハ', 匕: 'ヒ', 口: 'ロ', 工: 'エ', l: 'ㄹ' }
 
 const POS = { N: 'noun', V: 'verb', ADJ: 'adjective', ADV: 'adverb', NUM: 'numeral', C: 'conjunction', PPR: 'proper noun', AFF: 'affix', P: 'pronoun', PTC: 'particle', ADP: 'adposition', AUX: 'auxiliary', I: 'interjection', PHR: 'phrase', DET: 'determiner' }
-const TYPE = { PTC: 'grammar', ADP: 'grammar', AFF: 'grammar', PHR: 'phrase', I: 'phrase' }
+const TYPE = { PHR: 'phrase', I: 'phrase' } // partikel, kata depan, imbuhan tetap 'word'
 
 const TOPICS = {
   food: 'apple,banana,coffee,cola,drink,eat,food,food and drink,fruit,mango,mangosteen,melon,milk,papaya,pizza,rice,spice,strawberry,tea,watermelon,water',
@@ -37,7 +37,7 @@ export function parseVocab(raw, toIPA, prefix = 'w', version = 'v1') {
     out.push({
       id: prefix + String(out.length + 1).padStart(4, '0'),
       hk, rom: toRom(hk), ipa: toIPA(hk), en, desc: '',
-      type: TYPE[pos] ?? 'word', sub: POS[pos] ?? pos, level: 'core',
+      type: TYPE[pos] ?? 'word', sub: POS[pos] ?? pos,
       status: status?.trim() || 'active', replacedBy: replacedBy?.trim() || '',
       tags: [...(tags?.trim() ? tags.trim().split(';') : [version]), ...topics],
     })
@@ -47,13 +47,13 @@ export function parseVocab(raw, toIPA, prefix = 'w', version = 'v1') {
 
 // v2 (inti) berevolusi dari v1: bentuk sama = digabung, beda = v1 jadi obsolete
 export function evolve(v1, v2) {
-  const out = v1.map(e => ({ ...e, level: 'common' }))
+  const out = v1.map(e => ({ ...e }))
   for (const n of v2) {
     const names = n.en.toLowerCase().split('; ')
     const old = out.filter(o => o.id.startsWith('w') && names.includes(o.en.toLowerCase()))
     const same = old.filter(o => o.hk === n.hk)
-    same.forEach(o => { o.level = 'core'; o.status = 'active'; o.replacedBy = ''; o.tags = [...o.tags, 'v2'] })
-    if (!same.length) out.push(n)
+    same.slice(0, 1).forEach(o => { o.core = true; o.status = 'active'; o.replacedBy = ''; o.tags = [...o.tags, 'v2'] })
+    if (!same.length) out.push({ ...n, core: true })
     old.filter(o => o.hk !== n.hk && o.sub === n.sub)
       .forEach(o => { o.status = 'obsolete'; o.replacedBy = (same[0] ?? n).id })
   }

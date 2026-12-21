@@ -117,14 +117,19 @@ function Home() {
 function Dictionary() {
   const { hk, q } = useOutletContext()
   const [on, setOn] = useState(['core', 'common'])
+  const [tagsOn, setTagsOn] = useState([])
+  const flip = (list, set, x) => set(list.includes(x) ? list.filter(y => y !== x) : [...list, x])
   const t = q.trim().toLowerCase()
-  const hits = ENTRIES.filter(e => on.includes(e.level) && [e.hk, e.rom, e.en, e.desc, ...e.tags].join(' ').toLowerCase().includes(t))
+  const hits = ENTRIES.filter(e => (tagsOn.length ? tagsOn.some(x => e.tags.includes(x)) : e.levels.some(l => on.includes(l))) && [e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t))
   return <section>
     <div className="filters">
       {['core', 'common', 'uncommon', 'obscure'].map(f =>
-        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => setOn(on.includes(f) ? on.filter(x => x !== f) : [...on, f])}>{tr(hk, f)}</button>)}
+        <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => flip(on, setOn, f)}>{tr(hk, f)}</button>)}
+      <i />
+      {['name', 'family-name'].map(f =>
+        <button key={f} className="chip tag" aria-pressed={tagsOn.includes(f)} onClick={() => flip(tagsOn, setTagsOn, f)}>{tr(hk, f)}</button>)}
       <span />
-      {['List', 'A–Z by usage', 'Hankana'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
+      {['List', 'A–Z by usage'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
     </div>
     <ul className="results">
       {hits.map(e => {
@@ -132,6 +137,7 @@ function Dictionary() {
         return <li key={e.id}>
           <Head e={e} hk={hk} /><Say plan={() => planWord(e.hk)} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{e.en}. </b>}{e.desc}</span>
+          {e.ex && <ul className="ex-inline">{e.ex.map(x => <li key={x.hk}><Head e={x} hk={hk} /><span>{x.en}</span></li>)}</ul>}
           {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
           {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
         </li>

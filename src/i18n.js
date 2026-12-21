@@ -49,5 +49,7 @@ export const HK = {
   'No entry matches': 'ンㅔ ムㅏㅇ テㅜㅇ:',
   'Try another spelling.': 'サㅑ ヘㅖタ.',
   'This page is not written yet.': 'スㅣ エㅣン ヘㅜタ サㅑ ㄹㅔ.',
+  'name': 'ムㅣㅇ',
+  'family-name': 'ムㅣㅇ 力ㅏスㅜ力',
   'intro': 'エㅜヨㅔン ハㅏン力ㅏンㅏ ンㅜン エㅜヨㅔン ハㅏム, タㅜ エㅜヨㅔン ムㅔン エㅏサㅣエㅏ. サㅣ ヨㅜ ㄹㅗ サㅓㅇ ワㅏン タㅜㅇ ムㅏㅇ コㅔ. タㅜㅇ ムㅏㅇ ムㅣㅇ ハㅏン力ㅏンㅏ.',
 }
