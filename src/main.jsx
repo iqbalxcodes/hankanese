@@ -25,11 +25,38 @@ const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
 // mode Hankan: tr = blok yang bisa di-Ctrl+F, txt = string biasa (placeholder, option)
 const tr = (hk, k) => hk && HK[k] ? <Blocks text={HK[k]} /> : k
 const txt = (hk, k) => hk && HK[k] ? compose(HK[k]) : k
-// tombol suara: mesin eSpeak baru diunduh saat pertama kali diklik
-const Say = ({ plan }) => {
+// tombol suara + gelembung IPA. Gelembung ditaruh di body supaya tidak terpotong kartu / carousel.
+const Say = ({ plan, ipa, disabled }) => {
   const [busy, setBusy] = useState(false)
-  return <button className="say" aria-label="Play pronunciation" disabled={busy}
-    onClick={() => { setBusy(true); speak(plan()).catch(console.error).finally(() => setBusy(false)) }}>{busy ? '…' : '🔊'}</button>
+  const [at, setAt] = useState(null)
+  const btn = useRef()
+  useEffect(() => {
+    if (!at) return
+    // tutup kalau klik di luar tombol ini, atau tombolnya bergeser karena scroll
+    const off = e => {
+      if (e.type === 'pointerdown' ? e.target !== btn.current : Math.abs(btn.current.getBoundingClientRect().bottom + 9 - at.y) > 8) setAt(null)
+    }
+    const events = ['pointerdown', 'scroll', 'resize']
+    events.forEach(n => addEventListener(n, off, true))
+    return () => events.forEach(n => removeEventListener(n, off, true))
+  }, [at])
+  const play = () => {
+    const r = btn.current.getBoundingClientRect()
+    setAt({ x: r.x + r.width / 2, y: r.bottom + 9 })
+    setBusy(true)
+    speak(plan()).catch(console.error).finally(() => setBusy(false))
+  }
+  const place = el => {
+    if (!el) return
+    const left = Math.max(8, Math.min(at.x - el.offsetWidth / 2, innerWidth - el.offsetWidth - 8))
+    el.style.left = left + 'px'
+    el.style.setProperty('--ax', at.x - left + 'px')
+  }
+  return <span className="speakwrap">
+    <button ref={btn} className="say" aria-label="Play pronunciation" disabled={disabled || busy}
+      onPointerDown={e => e.preventDefault()} onClick={play}>{busy ? '…' : '🔊'}</button>
+    {at && createPortal(<span ref={place} className="bubble" role="status" style={{ top: at.y }}>{ipa}</span>, document.body)}
+  </span>
 }
 // urutan alfabet Hankana
 const ORDER = 'エハ力キコタテサセチスヨヒフヘムロㄹンワㅇㅏㅐㅔㅣㅓㅡㅗㅛㅜㅠㅒㅑㅕㅖ'
@@ -102,7 +129,7 @@ function Layout() {
 
 // urutan kolom: mode Hankan = script dulu, English = script setelah IPA
 const Head = ({ e, hk, word = e.rom }) => {
-  const s = <b className="hks" key="s"><Blocks text={e.hk} /></b>, r = <b key="r">{word}</b>, i = <span className="ipa" key="i">{e.ipa}</span>
+  const s = <b className="hks" key="s"><Blocks text={e.hk} /></b>, r = <b key="r">{word}</b>, i = <Say key={e.hk} ipa={e.ipa} plan={() => planWord(e.hk)} />
   return hk ? [s, r, i] : [r, i, s]
 }
 
@@ -141,8 +168,6 @@ function TryIt({ hk }) {
   const input = useRef(), box = useRef()
   const [raw, setRaw] = useState('')
   const [open, setOpen] = useState(false)
-  const [bubble, setBubble] = useState(false)
-  const [busy, setBusy] = useState(false)
 
   const paint = (text, caret) => {
     const el = input.current
@@ -178,19 +203,7 @@ function TryIt({ hk }) {
     return () => io.disconnect()
   }, [])
 
-  // gelembung IPA tutup kalau klik di mana saja selain speaker
-  useEffect(() => {
-    if (!bubble) return
-    const off = e => { if (!e.target.closest('.speak')) setBubble(false) }
-    document.addEventListener('pointerdown', off)
-    return () => document.removeEventListener('pointerdown', off)
-  }, [bubble])
-
   const clean = [...raw].filter(c => c === ' ' || C.includes(c) || V.includes(c)).join('').trim()
-  const play = () => {
-    setBubble(true); setBusy(true)
-    speak(planWord(clean)).catch(console.error).finally(() => setBusy(false))
-  }
 
   return <div className="trybox" ref={box}>
     <input ref={input} className="hks" inputMode="none" autoComplete="off" spellCheck="false"
@@ -201,11 +214,7 @@ function TryIt({ hk }) {
       onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); type(null) } }} />
     <div className="romrow">
       <i>{clean ? toRom(clean) : tr(hk, 'Romanization')}</i>
-      <span className="speakwrap">
-        <button className="say speak" aria-label="Play pronunciation" disabled={!clean || busy}
-          onPointerDown={e => e.preventDefault()} onClick={play}>{busy ? '…' : '🔊'}</button>
-        {bubble && clean && <span className="bubble" role="status">{toIPA(clean)}</span>}
-      </span>
+      <Say disabled={!clean} ipa={toIPA(clean)} plan={() => planWord(clean)} />
     </div>
     {open && createPortal(<Keyboard hk={hk} type={type} close={() => input.current.blur()} />, document.body)}
   </div>
@@ -286,10 +295,10 @@ function Home() {
           <h2>{tr(hk, "Example of Word")}</h2>
           <button className="dice" aria-label="Random word" onClick={() => setWord(randomWord())}>🎲</button>
         </div>
-        <div className="head"><Head e={word} hk /><Say key={word.id} plan={() => planWord(word.hk)} /></div>
+        <div className="head"><Head e={word} hk /></div>
         <p><b>{word.en}</b></p>
         {info?.deep && <p>{info.deep}</p>}
-        {info?.ex && <ul className="ex"><li><Head e={fx(info.ex[0])} hk /><Say key={word.id} plan={() => planWord(info.ex[0])} /><span>{info.ex[1]}</span></li></ul>}
+        {info?.ex && <ul className="ex"><li><Head e={fx(info.ex[0])} hk /><span>{info.ex[1]}</span></li></ul>}
         <div className="chips">{word.tags.map(t => <span key={t}>{tr(hk, t)}</span>)}</div>
       </article>
     </section>
@@ -297,7 +306,7 @@ function Home() {
     <section className="slide">
       <h1>{tr(hk, "A script built from three scripts")}</h1>
       <div className="letters">
-        {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span className="lname"><Blocks text={name} /></span></div>)}
+        {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say ipa={`/${g === 'ㅇ' ? '∅, ŋ' : ipa}/`} plan={() => letterPlan(g)} /><span className="lname"><Blocks text={name} /></span></div>)}
       </div>
       <div className="lead"><p>{tr(hk, "The 35 letters of Hankana borrow shapes from Japanese katakana, the Korean Hangul vowels, and the Han character 力.")}</p><p>{tr(hk, "Hankanese features an inventory of 21 consonants and 14 vowels, allowing for a diverse range of syllables while maintaining a relatively simple phonological structure.")}</p></div>
     </section>
@@ -331,7 +340,7 @@ function Home() {
       <Carousel>{FACTS.map(f => <article key={f.title} className="rule">
         <h2>{hk ? <Blocks text={f.hk} /> : f.title}</h2>
         <p>{hk ? <Blocks text={f.hkText} /> : f.text}</p>
-        {f.ex && <ul className="ex">{f.ex.map(([x, en]) => <li key={x}><Head e={fx(x)} hk={hk} /><Say plan={() => planWord(x)} /><span>{en}</span></li>)}</ul>}
+        {f.ex && <ul className="ex">{f.ex.map(([x, en]) => <li key={x}><Head e={fx(x)} hk={hk} /><span>{en}</span></li>)}</ul>}
       </article>)}</Carousel>
       <button className="gotop" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>{tr(hk, "↑ Go top")}</button>
     </section>
@@ -357,7 +366,7 @@ function Search() {
         const next = BY_ID[e.replacedBy]
         const rule = e.type === 'grammar' // judul & catatan grammar ikut diterjemahkan
         return <li key={e.id}>
-          <Head e={e} hk={hk} /><Say plan={() => planWord(e.hk)} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
+          <Head e={e} hk={hk} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{rule ? tr(hk, e.en) : e.en}. </b>}{rule ? tr(hk, e.desc) : e.desc}</span>
           {e.ex && <ul className="ex-inline">{e.ex.map(x => <li key={x.hk}><Head e={x} hk={hk} /><span>{x.en}</span></li>)}</ul>}
           {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
@@ -391,7 +400,7 @@ const Script = () => {
   return <section>
     <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
     <div className="letters">
-      {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+      {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say ipa={`/${g === 'ㅇ' ? '∅, ŋ' : ipa}/`} plan={() => letterPlan(g)} /><span><Blocks text={name} /></span></div>)}
     </div>
   </section>
 }
