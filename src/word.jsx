@@ -10,6 +10,7 @@ import DETAILS from './details.json'
 import { Blocks, tr, Say, keyOf, linkOf } from './ui'
 import './word.css'
 
+const EXTRA = Object.assign({}, ...Object.values(import.meta.glob('./details-batch/*.json', { eager: true, import: 'default' })))
 const FLAG = { Japanese: '🇯🇵', Korean: '🇰🇷', Mandarin: '🇨🇳', Cantonese: '🇭🇰', Hokkien: '🇹🇼', Hakka: '🇹🇼', Vietnamese: '🇻🇳', Thai: '🇹🇭', Indonesian: '🇮🇩' }
 const pick = a => a[Math.floor(Math.random() * a.length)]
 
@@ -55,7 +56,7 @@ function Page({ e }) {
   const { hk } = useOutletContext()
   const navigate = useNavigate()
   const fresh = useLocation().key === 'default' // dibuka langsung dari link: tidak ada riwayat
-  const d = DETAILS[keyOf(e)] ?? {}
+  const d = { ...DETAILS[keyOf(e)], ...EXTRA[keyOf(e)] }
   const written = (d.senses ?? []).filter(s => s.en || s.deep)
   const senses = written.length ? written : e.en.split('; ').map(en => ({ en }))
   const own = (d.examples ?? []).filter(x => x[0])
