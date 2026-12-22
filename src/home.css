@@ -75,3 +75,8 @@ html:has(.story) header[data-off]>:not(:last-child){visibility:hidden}
 .demo{gap:8px}.demo div{flex-direction:column;text-align:center;gap:6px;padding:10px;font-size:.85rem}
 }
 @media(prefers-reduced-motion:reduce){.cue svg,.bubble{animation:none}.slide>*{opacity:1!important;transform:none;transition:none!important}}
+/* warna segmen dibalik + tepi bendera */
+.story .slide:nth-child(odd){background:#fff5da}
+.story .slide:nth-child(even){background:var(--bg)}
+html:has(.story) header{background:color-mix(in srgb,var(--bg) calc(var(--p,0)*100%),#fff5da)}
+.first img{filter:drop-shadow(0 0 1px #5b3218) drop-shadow(0 6px 12px #5b321833)}
