@@ -9,6 +9,8 @@ import { compose, decompose, blockIndex } from './hankan'
 import { HK } from './i18n'
 import flag from './flag.png'
 import './styles.css'
+import './home.css'
+import { DETAILS } from './details'
 
 const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
 // teks asli tetap ada di DOM (bisa Ctrl+F & copy), blok cuma digambar di atasnya
@@ -134,6 +136,124 @@ function Home() {
         <p><b>Example</b></p>
         <ul className="ex"><li><Head e={fx(sentence)} hk={hk} /><span>I drink water</span></li></ul>
         <p className="tagline">{word.tags.join(' · ')}</p>
+      </article>
+    </section>
+
+    <section className="slide">
+      <h1>A script built from three scripts</h1>
+      <div className="letters">
+        {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+      </div>
+      <p>The 35 letters of Hankana borrow shapes from Japanese katakana, the Korean Hangul vowels, and the Han character 力.</p>
+      <p>Hankanese features an inventory of 21 consonants and 14 vowels, allowing for a diverse range of syllables while maintaining a relatively simple phonological structure.</p>
+    </section>
+
+    <section className="slide">
+      <h1>Written in blocks, stored as letters</h1>
+      <p>Its writing system accommodates different vowel positions, with some vowels placed to the right of the initial consonant (ㅏ, ㅐ, ㅓ, ㅣ) and others positioned below it (ㅗ, ㅜ, ㅡ), creating a compact and visually structured syllabic system.</p>
+      <div className="demo">
+        {demo.map(([x, t]) => <div key={x}><b className="hks"><Blocks text={x} /></b><span>{t}</span></div>)}
+      </div>
+      <p>The Hankanese writing system combines the visual structure of syllable blocks with the digital flexibility of individual letters. Each syllable is displayed as a single block through a specially designed font, while its underlying characters remain separate Unicode characters. For example, サㅣム consists of three individual characters that are visually arranged into one syllable block. This approach preserves compatibility with standard text operations, including copying, pasting, searching, and digital text processing.</p>
+    </section>
+
+    <section className="slide">
+      <h1>Try to Write and Listen how it sounds!</h1>
+      <p><b>The silent ㅇ</b><br />ㅇ at the start of a syllable makes no sound, as in Korean. At the end of a syllable it is the sound /ŋ/, like "ng" in "song".</p>
+      <p>A syllable can end in k, t, p, m, n, ng or l. The stops k, t and p are held back and not released, as in Cantonese, Hokkien and Korean.</p>
+      <p>Sounds are produced artificially (not by human yet).</p>
+      <div className="trybox">
+        <input disabled placeholder="Hankanese script input (coming soon)" aria-label="Hankanese script input" />
+        <div><i>Romanization</i> <button className="say" disabled aria-label="Speaker">🔊</button></div>
+      </div>
+    </section>
+
+    <section className="slide">
+      <h1>How sentence is made?</h1>
+      <div className="rules">{RULES.map(r => <RuleCard key={r.id} r={r} hk={hk} />)}</div>
+    </section>
+
+    <section className="slide">
+      <button className="gotop" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>↑ Go top</button>
+    </section>
+  </div>
+}
+
+const WORDS = ENTRIES.filter(e => e.type === 'word' && e.status === 'active')
+const randomWord = () => WORDS[Math.floor(Math.random() * WORDS.length)]
+
+function Home() {
+  const { hk } = useOutletContext()
+  const story = useRef()
+  const next = useRef()
+  const [word, setWord] = useState(randomWord) // baru tiap buka / refresh
+  const info = DETAILS[word.en]
+  const demo = [['力ㅏ', 'The vowel sits to the right of the consonant.'], ['サㅣム', 'A final consonant goes underneath.'], ['ムㅗ', 'Some vowels sit below the consonant.'], ['タㅗタ', 'Consonant on top, vowel in the middle, final consonant at the bottom.']]
+
+  // tombol besar terbang ke header mengikuti scroll
+  useEffect(() => {
+    const root = document.documentElement, head = document.querySelector('header')
+    const btns = [...story.current.querySelectorAll('.bigbtn')]
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let raf = 0
+    const draw = () => {
+      raf = 0
+      const hh = head.offsetHeight
+      const p = Math.min(1, Math.max(0, scrollY / (next.current.offsetTop - hh)))
+      const e = p * p * (3 - 2 * p)
+      const fade = Math.max(0, (p - .8) * 5)
+      root.style.setProperty('--hh', hh + 'px')
+      root.style.setProperty('--p', p)
+      root.style.setProperty('--in', fade)
+      head.toggleAttribute('data-off', p < .8)
+      btns.forEach((b, i) => {
+        b.style.transform = ''
+        b.style.pointerEvents = p > .8 ? 'none' : ''
+        const to = head.querySelector(i < 3 ? `nav a:nth-child(${i + 1})` : '[aria-label=Search]')
+        if (still || !to) return
+        const a = b.getBoundingClientRect(), z = to.getBoundingClientRect()
+        b.style.transform = `translate(${(z.x + z.width / 2 - a.x - a.width / 2) * e}px,${(z.y + z.height / 2 - a.y - a.height / 2) * e}px) scale(${1 - .35 * e})`
+      })
+    }
+    const on = () => { raf ||= requestAnimationFrame(draw) }
+    draw()
+    addEventListener('scroll', on, { passive: true })
+    addEventListener('resize', on)
+    return () => {
+      cancelAnimationFrame(raf)
+      removeEventListener('scroll', on)
+      removeEventListener('resize', on)
+      head.removeAttribute('data-off')
+      for (const v of ['--p', '--in']) root.style.removeProperty(v)
+    }
+  }, [hk])
+
+  return <div className="story" ref={story}>
+    <section className="slide">
+      <img src={flag} alt="Hankanese flag" />
+      <p>Hankanese (Hankana) is an artistic language inspired by various Asian languages. It combines a minimalist grammatical structure, a compact vocabulary, and a unique syllabic writing system. Hankanese is designed to be simple, flexible, and accessible while maintaining its own linguistic and cultural identity.</p>
+      <p>The flag of Hankanese is a sunflower. The v1 word for "sunflower" is the same as the name of the writing system, <Blocks text="ハㅏン力ㅏンㅏ" />.</p>
+      <div className="bigbtns">
+        {[['Dictionary', '/dictionary'], ['Grammar', '/grammar'], ['Translator', '/translator'], ['Search', '/search']].map(([n, to]) => <Go key={to} className="bigbtn" to={to}>{tr(hk, n)}</Go>)}
+      </div>
+      <button className="cue" aria-label="Scroll down" onClick={() => next.current.scrollIntoView({ behavior: 'smooth' })}>
+        <svg viewBox="0 0 32 18" width="32" height="18" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4l13 10L29 4" /></svg>
+      </button>
+    </section>
+
+    <section className="slide" ref={next}>
+      <h1>Sounds from all over Asia</h1>
+      <p>Hankanese draws its phonetic inspiration from a diverse range of Asian languages, including Japanese, Korean, Mandarin, Cantonese, Hokkien, Hakka, Vietnamese, Thai, and Indonesian. Its sound inventory combines distinctive consonants, vowels, and phonetic features from these languages, featuring sounds such as /kʰ/, /t͡ɕ/, /ɸ/, and /ɰ/. Rather than directly replicating the pronunciation of any single language, Hankanese blends these influences into a unique and cohesive sound system, creating a language that feels familiar to speakers of various Asian languages while maintaining its own phonetic identity.</p>
+      <article className="rule sample">
+        <div className="row">
+          <h2>Example of Word</h2>
+          <button className="dice" aria-label="Random word" onClick={() => setWord(randomWord())}>🎲</button>
+        </div>
+        <div className="head"><Head e={word} hk /><Say key={word.id} plan={() => planWord(word.hk)} /></div>
+        <p><b>{word.en}</b></p>
+        {info?.deep && <p className="deep">{info.deep}</p>}
+        {info?.ex && <ul className="ex"><li><Head e={fx(info.ex[0])} hk /><Say key={word.id} plan={() => planWord(info.ex[0])} /><span>{info.ex[1]}</span></li></ul>}
+        <div className="chips">{word.tags.map(t => <span key={t}>{tr(hk, t)}</span>)}</div>
       </article>
     </section>
 
