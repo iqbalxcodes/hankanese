@@ -83,3 +83,4 @@ html:has(.story) header[data-off]>:not(:last-child){visibility:hidden}
 .story .slide:nth-child(even){background:var(--bg)}
 html:has(.story) header{background:color-mix(in srgb,var(--bg) calc(var(--p,0)*100%),#fff5da)}
 .first img{filter:drop-shadow(0 0 1px #5b3218) drop-shadow(0 6px 12px #5b321833)}
+.story .bigbtn{background:color-mix(in srgb,#fff calc(100% - var(--p,0)*100%),transparent)}
