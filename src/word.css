@@ -1,0 +1,24 @@
+.word{display:grid;gap:14px;text-align:center;border:0;padding:0}
+.word p{margin:0}
+.word h2{margin:14px 0 6px;font-size:1rem}
+.word button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 12px}
+.wbar{display:flex;align-items:center;gap:8px;text-align:left}
+.wbar h1{margin:0 auto 0 0;padding-left:12px;border-left:2px solid var(--line);font-size:1.2rem;text-transform:none;min-width:0;overflow-wrap:anywhere}
+.hero-word{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:8px 28px;margin:12px 0}
+.sylrow{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+.sylword{display:flex;gap:4px}
+.sylcol{display:flex;flex-direction:column;align-items:center}
+.sylcol b{font-size:clamp(2.4rem,9vw,4rem);line-height:1.2;font-weight:400}
+.c0{color:#b3261e}.c1{color:#1a56c4}.c2{color:#2d6a4a}.c3{color:#7b3fb5}.c4{color:#9a5200}
+.meanings{font-size:1.3rem}
+.exhk{font-size:1.8rem!important}
+.wchips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.wchips>*{border:1px dashed var(--line);border-radius:8px;padding:3px 10px;background:#fff}
+.wchips a{border-style:solid}
+.results li.open{cursor:pointer}.results li.open:hover{background:var(--soft)}
+@media print{
+header,.speakwrap,.again,.wbar button,.osk{display:none!important}
+body{background:#fff}main{min-height:0;padding:0}
+*{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.word section{break-inside:avoid}
+}
