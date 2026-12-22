@@ -37,8 +37,15 @@ const withParts = e => {
   const parts = e.hk.split(' ').map(h => [h, CORE[h]])
   return parts.length > 1 && parts.every(p => p[1]) ? { ...e, parts } : e
 }
-const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(withParts)
-const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => withParts({ ...e, tags: [...e.tags, 'compound'] }))
+// compound ditulis rapat; di CSV tetap berspasi supaya bagian penyusunnya ketahuan
+export const JOINED = {} // bentuk berspasi -> bentuk rapat
+const join = e => {
+  const hk = e.hk.replaceAll(' ', '')
+  JOINED[e.hk] = hk
+  return { ...e, hk, rom: toRom(hk), ipa: toIPA(hk), extra: e.hk }
+}
+const ui = parseVocab(rawUi, toIPA, 'u', 'v2').map(e => join(withParts(e)))
+const compound = parseVocab(rawC, toIPA, 'c', 'v2').map(e => join(withParts({ ...e, tags: [...e.tags, 'compound'] })))
 // kata klasik / puitis untuk nama (tag: name, family-name)
 const classical = parseVocab(rawK, toIPA, 'k', 'v1')
 

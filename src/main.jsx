@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
-import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA } from './data'
+import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA, JOINED } from './data'
 import { toRom } from './vocab'
 import { speak, planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
@@ -15,6 +15,7 @@ import './styles.css'
 import './home.css'
 
 Object.assign(HK, PAGES)
+for (const k in HK) HK[k] = JOINED[HK[k]] ?? HK[k]
 
 const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
 // teks asli tetap ada di DOM (bisa Ctrl+F & copy), blok cuma digambar di atasnya
@@ -351,7 +352,9 @@ function Search() {
   const { hk, q } = useOutletContext()
   const [sel, setSel] = useState([]) // tag terpilih; kosong = tampilkan semua
   const t = q.trim().toLowerCase()
-  const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) && [e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t))
+  const flat = x => x.toLowerCase().replaceAll(' ', '') // cari dengan atau tanpa spasi
+  const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) &&
+    ([e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t) || [e.hk, e.rom].some(x => flat(x).includes(flat(t)))))
   return <section>
     <div className="filters">
       <div className="tags">
