@@ -1,15 +1,18 @@
+// main.jsx
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { createHashRouter, RouterProvider, NavLink, Link, Outlet, ScrollRestoration, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA, JOINED } from './data'
 import { toRom } from './vocab'
-import { speak, planWord, letterPlan } from './speak'
+import { planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
 import { compose, decompose, blockIndex, C, V } from './hankan'
 import { HK } from './i18n'
 import PAGES from './i18n-pages.json'
 import { DETAILS } from './details'
+import { Blocks, tr, txt, Say, linkOf } from './ui'
+import Word from './word'
 import flag from './flag.png'
 import './styles.css'
 import './home.css'
@@ -18,47 +21,6 @@ Object.assign(HK, PAGES)
 for (const k in HK) HK[k] = JOINED[HK[k]] ?? HK[k]
 
 const UK = () => <svg viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path stroke="#fff" strokeWidth="8" d="M0 0l60 40M60 0L0 40"/><path stroke="#c8102e" strokeWidth="3" d="M0 0l60 40M60 0L0 40"/><path stroke="#fff" strokeWidth="13" d="M30 0v40M0 20h60"/><path stroke="#c8102e" strokeWidth="8" d="M30 0v40M0 20h60"/></svg>
-// teks asli tetap ada di DOM (bisa Ctrl+F & copy), blok cuma digambar di atasnya
-const Blocks = ({ text }) => [...compose(text)].map((ch, i) => {
-  const raw = decompose(ch)
-  return raw === ch ? ch : <span key={i} className={`syl n${raw.length}`} data-b={ch}><span>{raw}</span></span>
-})
-// mode Hankan: tr = blok yang bisa di-Ctrl+F, txt = string biasa (placeholder, option)
-const tr = (hk, k) => hk && HK[k] ? <Blocks text={HK[k]} /> : k
-const txt = (hk, k) => hk && HK[k] ? compose(HK[k]) : k
-// tombol suara + gelembung IPA. Gelembung ditaruh di body supaya tidak terpotong kartu / carousel.
-const Say = ({ plan, ipa, disabled }) => {
-  const [busy, setBusy] = useState(false)
-  const [at, setAt] = useState(null)
-  const btn = useRef()
-  useEffect(() => {
-    if (!at) return
-    // tutup kalau klik di luar tombol ini, atau tombolnya bergeser karena scroll
-    const off = e => {
-      if (e.type === 'pointerdown' ? e.target !== btn.current : Math.abs(btn.current.getBoundingClientRect().bottom + 9 - at.y) > 8) setAt(null)
-    }
-    const events = ['pointerdown', 'scroll', 'resize']
-    events.forEach(n => addEventListener(n, off, true))
-    return () => events.forEach(n => removeEventListener(n, off, true))
-  }, [at])
-  const play = () => {
-    const r = btn.current.getBoundingClientRect()
-    setAt({ x: r.x + r.width / 2, y: r.bottom + 9 })
-    setBusy(true)
-    speak(plan()).catch(console.error).finally(() => setBusy(false))
-  }
-  const place = el => {
-    if (!el) return
-    const left = Math.max(8, Math.min(at.x - el.offsetWidth / 2, innerWidth - el.offsetWidth - 8))
-    el.style.left = left + 'px'
-    el.style.setProperty('--ax', at.x - left + 'px')
-  }
-  return <span className="speakwrap">
-    <button ref={btn} className="say" aria-label="Play pronunciation" disabled={disabled || busy}
-      onPointerDown={e => e.preventDefault()} onClick={play}>{busy ? '…' : '🔊'}</button>
-    {at && createPortal(<span ref={place} className="bubble" role="status" style={{ top: at.y }}>{ipa}</span>, document.body)}
-  </span>
-}
 // urutan alfabet Hankana
 const ORDER = 'エハ力キコタテサセチスヨヒフヘムロㄹンワㅇㅏㅐㅔㅣㅓㅡㅗㅛㅜㅠㅒㅑㅕㅖ'
 const SORTED = [...LETTERS].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))
@@ -67,6 +29,7 @@ const Go = p => <Link viewTransition {...p} />
 function Layout() {
   const [hk, setHk] = useState(false)
   const [q, setQ] = useState('')
+  const [sel, setSel] = useState([]) // filter tag, tidak reset saat back
   const [osk, setOsk] = useState(false)
   const [focusNext, setFocusNext] = useState(false)
   const input = useRef()
@@ -122,8 +85,9 @@ function Layout() {
           aria-label="Search" placeholder={txt(hk, 'Type English word, Hankanese word, or anything…')}
           onClick={toSearch} onInput={onInput} onCompositionEnd={onInput}
           onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); type(null) } }} />}
-      <div className="page"><Outlet context={{ hk, q }} /></div>
+      <div className="page"><Outlet context={{ hk, q, sel, setSel }} /></div>
     </main>
+    <ScrollRestoration />
     {osk && <Keyboard hk={hk} type={type} close={() => setOsk(false)} />}
   </div>
 }
@@ -349,8 +313,8 @@ function Home() {
 }
 
 function Search() {
-  const { hk, q } = useOutletContext()
-  const [sel, setSel] = useState([]) // tag terpilih; kosong = tampilkan semua
+  const { hk, q, sel, setSel } = useOutletContext() // sel kosong = tampilkan semua
+  const navigate = useNavigate()
   const t = q.trim().toLowerCase()
   const flat = x => x.toLowerCase().replaceAll(' ', '') // cari dengan atau tanpa spasi
   const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) &&
@@ -368,8 +332,13 @@ function Search() {
       {hits.map(e => {
         const next = BY_ID[e.replacedBy]
         const rule = e.type === 'grammar' // judul & catatan grammar ikut diterjemahkan
-        return <li key={e.id}>
-          <Head e={e} hk={hk} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
+        const open = ev => {
+          // abaikan speaker, link, gelembung IPA (portal), dan saat user blok teks
+          if (!ev.currentTarget.contains(ev.target) || ev.target.closest('a,button,.speakwrap') || String(getSelection())) return
+          navigate(linkOf(e), { viewTransition: true })
+        }
+        return <li key={e.id} className="open" onClick={open}>
+          <Head e={e} hk={hk} word={<Link viewTransition to={linkOf(e)}>{e.rom}</Link>} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{rule ? tr(hk, e.en) : e.en}. </b>}{rule ? tr(hk, e.desc) : e.desc}</span>
           {e.ex && <ul className="ex-inline">{e.ex.map(x => <li key={x.hk}><Head e={x} hk={hk} /><span>{x.en}</span></li>)}</ul>}
           {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
@@ -488,6 +457,7 @@ const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/', element: <Home /> },
   { path: '/search', element: <Search /> },
   { path: '/dictionary', element: <Soon name="Dictionary" /> },
+  { path: '/dictionary/:key', element: <Word /> },
   { path: '/script', element: <Script /> },
   { path: '/grammar', element: <Grammar /> },
   { path: '/translator', element: <Soon name="Translator" note="Under development" /> },

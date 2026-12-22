@@ -1,3 +1,4 @@
+/* styles.css*/
 @font-face{font-family:HankanBlocks;src:url(./hankan.woff2) format('woff2');font-display:block}
 :root{--bg:#fffdf8;--ink:#2a1a10;--seed:#5b3218;--sun:#f5ae12;--petal:#d97200;--soft:#fff0c9;--line:#eadcc0;--leaf:#2d6a4a}
 *{box-sizing:border-box}

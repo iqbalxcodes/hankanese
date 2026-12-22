@@ -1,3 +1,5 @@
+// vocab.js
+
 import { compose, decompose } from './hankan.js'
 
 // kata yang masih huruf Latin -> Hankana

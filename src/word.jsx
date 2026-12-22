@@ -1,3 +1,5 @@
+// word.jsx
+
 import { useState } from 'react'
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { ENTRIES, BY_ID, toIPA } from './data'
