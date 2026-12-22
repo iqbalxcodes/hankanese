@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { createHashRouter, RouterProvider, NavLink, Link, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA } from './data'
 import { toRom } from './vocab'
 import { speak, planWord, letterPlan } from './speak'
 import { RULES } from './grammar'
-import { compose, decompose, blockIndex } from './hankan'
+import { compose, decompose, blockIndex, C, V } from './hankan'
 import { HK } from './i18n'
 import PAGES from './i18n-pages.json'
 import { DETAILS } from './details'
@@ -30,6 +31,9 @@ const Say = ({ plan }) => {
   return <button className="say" aria-label="Play pronunciation" disabled={busy}
     onClick={() => { setBusy(true); speak(plan()).catch(console.error).finally(() => setBusy(false)) }}>{busy ? '…' : '🔊'}</button>
 }
+// urutan alfabet Hankana
+const ORDER = 'エハ力キコタテサセチスヨヒフヘムロㄹンワㅇㅏㅐㅔㅣㅓㅡㅗㅛㅜㅠㅒㅑㅕㅖ'
+const SORTED = [...LETTERS].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]))
 const Go = p => <Link viewTransition {...p} />
 
 function Layout() {
@@ -105,6 +109,108 @@ const Head = ({ e, hk, word = e.rom }) => {
 const WORDS = ENTRIES.filter(e => e.type === 'word' && e.status === 'active')
 const randomWord = () => WORDS[Math.floor(Math.random() * WORDS.length)]
 
+// kartu trivia: hk / hkText = versi mode Hankan, ex = [Hankana, arti]
+const FACTS = [
+  { title: 'Words never change shape', text: 'No conjugation, no declension. Time, negation and questions are small separate particles, and the word order is subject, verb, object.', hk: 'ムㅏㅇ ヒㅖン ヘㅜタ', hkText: 'ンㅔ ムㅏㅇ セㅗ ヒㅖン, ンㅔ ムㅏㅇ ムㅗタ力ㅏン ヒㅖン. サㅣ力ㅏン, ムㅏㅇ ヘㅜタ ワㅏン ムㅜンタㅣㅇ ンㅜン ムㅏㅇ スㅣ力.', ex: [['ヨㅣ ムㅓ力 ㄹㅔ ヘㅏヒ', 'I ate rice'], ['ヨㅣ ヘㅜタ ムㅓ力', 'I do not eat']] },
+  { title: '300 core words', text: 'The v2 vocabulary is built on 300 core words. Any other word is made by joining core words, with the main word first and the describer after.', hk: 'ムㅏㅇ コㅔン', hkText: 'ムㅏㅇ チㅣヒ v2 力ㅣン スㅐ ムㅏㅇ コㅔン サㅏム ヘㅐ力. ムㅏㅇ テㅕㅇ チㅔㅇ, ムㅏㅇ ンㅏㄹヨㅏㅇ ハㅛ.', ex: [['チㅣヒ チㅔ力', 'library (house + book)']] },
+  { title: 'Two ages of vocabulary', text: 'v1 is the older vocabulary and v2 is the newer one. When v2 gives an important idea a new word, the v1 word is marked obsolete and points to its replacement.', hk: 'ムㅏㅇ ㄹㅕ ワㅏン ムㅏㅇ サㅣン', hkText: 'v1 ンㅜン ムㅏㅇ チㅣヒ ㄹㅕ ワㅏン v2 ンㅜン ムㅏㅇ チㅣヒ サㅣン.' },
+  { title: 'Names from classical words', text: 'About a hundred old, poetic words are set aside for names, for example wisdom, lotus or crane. Family names are a single syllable, like surnames across East Asia.', hk: 'ムㅣㅇ タㅜ ムㅏㅇ ㄹㅕ', hkText: 'ムㅏㅇ ㄹㅕ ムㅔ ヘㅐ力 スㅏヒ フㅏㅇ テㅕ ムㅣㅇ. ムㅣㅇ 力ㅏスㅜ力 ンㅜン サㅓㅇ エㅣタ スㅣ力.' },
+  { title: 'Words built like Lego', text: 'Tears are "water" + "eye", a volcano is "mountain" + "fire", a library is "house" + "book". The main word always comes first.', hk: 'ムㅏㅇ ハㅏム エㅣタ', hkText: 'ムㅏㅇ テㅕㅇ チㅔㅇ.', ex: [['スㅖ ムㅏタ', 'tears'], ['サㅏン ヒㅏ', 'volcano']] },
+  { title: 'Numbers from many languages', text: 'The numbers are borrowed from different Asian languages. Six sounds like Cantonese, seven like Korean and ten like Hokkien.', hk: 'ムㅏㅇ エㅣタ', hkText: 'ムㅏㅇ エㅣタ ンㅏヒ タㅜ エㅜヨㅔン ムㅗン エㅏサㅣエㅏ.', ex: [['ㄹㅜ力', 'six'], ['チㅣㄹ', 'seven'], ['チㅏヒ', 'ten']] },
+  { title: 'Verbs in a row', text: 'There is no small word for "to". To say "I go to eat", put the verbs side by side: I, go, eat.', hk: 'ムㅏㅇ セㅗ ムㅗン', hkText: 'フㅏㅇ ムㅏㅇ セㅗ エㅣタ ハㅛ エㅣタ.', ex: [['ヨㅣ ハㅐㅇ ムㅓ力', 'I go to eat']] },
+  { title: 'No word for "is"', text: 'An adjective can be the whole predicate. "I good" means "I am good".', hk: 'ンㅔ ムㅏㅇ "is"', hkText: 'ムㅏㅇ ンㅏㄹヨㅏㅇ ンㅔㅇ サㅣ力.', ex: [['ヨㅣ タㅗタ', 'I am good']] },
+]
+
+function Carousel({ children }) {
+  const track = useRef()
+  const [i, setI] = useState(0)
+  const n = children.length
+  const go = k => track.current.scrollTo({ left: k * track.current.clientWidth, behavior: 'smooth' })
+  return <div className="carousel">
+    <div className="track" ref={track} onScroll={e => setI(Math.round(e.target.scrollLeft / e.target.clientWidth))}>{children}</div>
+    <div className="nav">
+      <button aria-label="Previous" disabled={i === 0} onClick={() => go(i - 1)}>&lt;</button>
+      <span>{i + 1} / {n}</span>
+      <button aria-label="Next" disabled={i >= n - 1} onClick={() => go(i + 1)}>&gt;</button>
+    </div>
+  </div>
+}
+
+// kotak tulis Hankana + romanisasi + suara. Punya keyboard sendiri, bukan search bar.
+function TryIt({ hk }) {
+  const input = useRef(), box = useRef()
+  const [raw, setRaw] = useState('')
+  const [open, setOpen] = useState(false)
+  const [bubble, setBubble] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  const paint = (text, caret) => {
+    const el = input.current
+    el.value = compose(text)
+    const i = blockIndex(el.value, caret)
+    el.setSelectionRange(i, i)
+    setRaw(text)
+  }
+  const type = ch => {
+    const el = input.current
+    let a = decompose(el.value.slice(0, el.selectionStart)).length
+    const b = decompose(el.value.slice(0, el.selectionEnd)).length
+    const text = decompose(el.value)
+    if (ch === null) { if (a === b) a = Math.max(0, a - 1); ch = '' }
+    el.focus({ preventScroll: true })
+    paint(text.slice(0, a) + ch + text.slice(b), a + ch.length)
+  }
+
+  // dorong isi ke atas seperlunya supaya tidak tertutup keyboard
+  useLayoutEffect(() => {
+    const slide = box.current.closest('.slide')
+    if (!open) { slide.style.removeProperty('--up'); return }
+    const kb = document.querySelector('.osk'), head = document.querySelector('header')
+    const need = box.current.getBoundingClientRect().bottom + 56 - (innerHeight - kb.offsetHeight)
+    const room = input.current.getBoundingClientRect().top - head.offsetHeight - 8
+    slide.style.setProperty('--up', Math.max(0, Math.min(need, room)) + 'px') // seluruh isi naik, tidak saling tindih
+  }, [open])
+
+  // pindah segmen = keyboard tutup
+  useEffect(() => {
+    const io = new IntersectionObserver(([x]) => { if (!x.isIntersecting) input.current.blur() })
+    io.observe(box.current)
+    return () => io.disconnect()
+  }, [])
+
+  // gelembung IPA tutup kalau klik di mana saja selain speaker
+  useEffect(() => {
+    if (!bubble) return
+    const off = e => { if (!e.target.closest('.speak')) setBubble(false) }
+    document.addEventListener('pointerdown', off)
+    return () => document.removeEventListener('pointerdown', off)
+  }, [bubble])
+
+  const clean = [...raw].filter(c => c === ' ' || C.includes(c) || V.includes(c)).join('').trim()
+  const play = () => {
+    setBubble(true); setBusy(true)
+    speak(planWord(clean)).catch(console.error).finally(() => setBusy(false))
+  }
+
+  return <div className="trybox" ref={box}>
+    <input ref={input} className="hks" inputMode="none" autoComplete="off" spellCheck="false"
+      aria-label="Hankanese script input" placeholder={txt(hk, 'Write Hankana here…')}
+      onFocus={() => setOpen(true)} onClick={() => setOpen(true)} onBlur={() => setOpen(false)}
+      onChange={e => { if (!e.nativeEvent.isComposing) paint(decompose(e.target.value), decompose(e.target.value.slice(0, e.target.selectionStart)).length) }}
+      onCompositionEnd={e => paint(decompose(e.target.value), decompose(e.target.value).length)}
+      onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); type(null) } }} />
+    <div className="romrow">
+      <i>{clean ? toRom(clean) : tr(hk, 'Romanization')}</i>
+      <span className="speakwrap">
+        <button className="say speak" aria-label="Play pronunciation" disabled={!clean || busy}
+          onPointerDown={e => e.preventDefault()} onClick={play}>{busy ? '…' : '🔊'}</button>
+        {bubble && clean && <span className="bubble" role="status">{toIPA(clean)}</span>}
+      </span>
+    </div>
+    {open && createPortal(<Keyboard hk={hk} type={type} close={() => input.current.blur()} />, document.body)}
+  </div>
+}
+
 function Home() {
   const { hk } = useOutletContext()
   const story = useRef()
@@ -112,6 +218,13 @@ function Home() {
   const [word, setWord] = useState(randomWord) // baru tiap buka / refresh
   const info = DETAILS[word.en]
   const demo = [['力ㅏ', "The vowel sits to the right of the consonant."], ['サㅣム', "A final consonant goes underneath."], ['ムㅗ', "Some vowels sit below the consonant."], ['タㅗタ', "Consonant on top, vowel in the middle, final consonant at the bottom."]]
+
+  // animasi muncul per segmen
+  useEffect(() => {
+    const io = new IntersectionObserver(list => list.forEach(x => x.isIntersecting && x.target.setAttribute('data-in', '')), { threshold: .2 })
+    story.current.querySelectorAll('.slide').forEach(s => io.observe(s))
+    return () => io.disconnect()
+  }, [])
 
   // tombol besar terbang ke header mengikuti scroll
   useEffect(() => {
@@ -122,9 +235,9 @@ function Home() {
     const draw = () => {
       raf = 0
       const hh = head.offsetHeight
+      root.style.setProperty('--hh', hh + 'px')
       const p = Math.min(1, Math.max(0, scrollY / (next.current.offsetTop - hh)))
       const e = p * p * (3 - 2 * p)
-      root.style.setProperty('--hh', hh + 'px')
       root.style.setProperty('--p', p)
       root.style.setProperty('--in', Math.max(0, (p - .8) * 5))
       head.toggleAttribute('data-off', p < .8)
@@ -151,10 +264,12 @@ function Home() {
   }, [hk])
 
   return <div className="story" ref={story}>
-    <section className="slide">
+    <section className="slide first">
       <img src={flag} alt="Hankanese flag" />
-      <p>{tr(hk, "Hankanese (Hankana) is an artistic language inspired by various Asian languages. It combines a minimalist grammatical structure, a compact vocabulary, and a unique syllabic writing system. Hankanese is designed to be simple, flexible, and accessible while maintaining its own linguistic and cultural identity.")}</p>
-      <p>{hk ? <Blocks text={'タㅜㅇ 力ㅜ力 コㅔ ハㅏン力ㅏンㅏ ンㅜン ハㅑ 力ㅏン. ムㅏㅇ v1 コㅔ "ハㅑ 力ㅏン" テㅜㅇ ムㅣㅇ コㅔ タㅜㅇ ムㅏㅇ, ハㅏン力ㅏンㅏ.'} /> : <>The flag of Hankanese is a sunflower. The v1 word for "sunflower" is the same as the name of the writing system, <Blocks text="ハㅏン力ㅏンㅏ" />.</>}</p>
+      <div className="lead">
+        <p>{tr(hk, "Hankanese (Hankana) is an artistic language inspired by various Asian languages. It combines a minimalist grammatical structure, a compact vocabulary, and a unique syllabic writing system. Hankanese is designed to be simple, flexible, and accessible while maintaining its own linguistic and cultural identity.")}</p>
+        <p>{hk ? <Blocks text={'タㅜㅇ 力ㅜ力 コㅔ ハㅏン力ㅏンㅏ ンㅜン ハㅑ 力ㅏン. ムㅏㅇ v1 コㅔ "ハㅑ 力ㅏン" テㅜㅇ ムㅣㅇ コㅔ タㅜㅇ ムㅏㅇ, ハㅏン力ㅏンㅏ.'} /> : <>The flag of Hankanese is a sunflower. The v1 word for "sunflower" is the same as the name of the writing system, <Blocks text="ハㅏン力ㅏンㅏ" />.</>}</p>
+      </div>
       <div className="bigbtns">
         {[['Dictionary', '/dictionary'], ['Grammar', '/grammar'], ['Translator', '/translator'], ['Search', '/search']].map(([n, to]) => <Go key={to} className="bigbtn" to={to}>{tr(hk, n)}</Go>)}
       </div>
@@ -173,7 +288,7 @@ function Home() {
         </div>
         <div className="head"><Head e={word} hk /><Say key={word.id} plan={() => planWord(word.hk)} /></div>
         <p><b>{word.en}</b></p>
-        {info?.deep && <p className="deep">{info.deep}</p>}
+        {info?.deep && <p>{info.deep}</p>}
         {info?.ex && <ul className="ex"><li><Head e={fx(info.ex[0])} hk /><Say key={word.id} plan={() => planWord(info.ex[0])} /><span>{info.ex[1]}</span></li></ul>}
         <div className="chips">{word.tags.map(t => <span key={t}>{tr(hk, t)}</span>)}</div>
       </article>
@@ -182,10 +297,9 @@ function Home() {
     <section className="slide">
       <h1>{tr(hk, "A script built from three scripts")}</h1>
       <div className="letters">
-        {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+        {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span className="lname"><Blocks text={name} /></span></div>)}
       </div>
-      <p>{tr(hk, "The 35 letters of Hankana borrow shapes from Japanese katakana, the Korean Hangul vowels, and the Han character 力.")}</p>
-      <p>{tr(hk, "Hankanese features an inventory of 21 consonants and 14 vowels, allowing for a diverse range of syllables while maintaining a relatively simple phonological structure.")}</p>
+      <div className="lead"><p>{tr(hk, "The 35 letters of Hankana borrow shapes from Japanese katakana, the Korean Hangul vowels, and the Han character 力.")}</p><p>{tr(hk, "Hankanese features an inventory of 21 consonants and 14 vowels, allowing for a diverse range of syllables while maintaining a relatively simple phonological structure.")}</p></div>
     </section>
 
     <section className="slide">
@@ -194,26 +308,31 @@ function Home() {
       <div className="demo">
         {demo.map(([x, t]) => <div key={x}><b className="hks"><Blocks text={x} /></b><span>{tr(hk, t)}</span></div>)}
       </div>
-      <p>{tr(hk, "The Hankanese writing system combines the visual structure of syllable blocks with the digital flexibility of individual letters. Each syllable is displayed as a single block through a specially designed font, while its underlying characters remain separate Unicode characters. For example, サㅣム consists of three individual characters that are visually arranged into one syllable block. This approach preserves compatibility with standard text operations, including copying, pasting, searching, and digital text processing.")}</p>
+      <p className="low">{tr(hk, "The Hankanese writing system combines the visual structure of syllable blocks with the digital flexibility of individual letters. Each syllable is displayed as a single block through a specially designed font, while its underlying characters remain separate Unicode characters. For example, サㅣム consists of three individual characters that are visually arranged into one syllable block. This approach preserves compatibility with standard text operations, including copying, pasting, searching, and digital text processing.")}</p>
     </section>
 
     <section className="slide">
       <h1>{tr(hk, "Try to Write and Listen how it sounds!")}</h1>
-      <p><b>{tr(hk, "The silent ㅇ")}</b><br />{tr(hk, "ㅇ at the start of a syllable makes no sound, as in Korean. At the end of a syllable it is the sound /ŋ/, like \"ng\" in \"song\".")}</p>
-      <p>{tr(hk, "A syllable can end in k, t, p, m, n, ng or l. The stops k, t and p are held back and not released, as in Cantonese, Hokkien and Korean.")}</p>
-      <p>{tr(hk, "Sounds are produced artificially (not by human yet).")}</p>
-      <div className="trybox">
-        <input disabled placeholder={txt(hk, "Hankanese script input (coming soon)")} aria-label="Hankanese script input" />
-        <div><i>{tr(hk, "Romanization")}</i> <button className="say" disabled aria-label="Speaker">🔊</button></div>
+      <div className="lead">
+        <p><b>{tr(hk, "The silent ㅇ")}</b><br />{tr(hk, "ㅇ at the start of a syllable makes no sound, as in Korean. At the end of a syllable it is the sound /ŋ/, like \"ng\" in \"song\".")}</p>
+        <p>{tr(hk, "A syllable can end in k, t, p, m, n, ng or l. The stops k, t and p are held back and not released, as in Cantonese, Hokkien and Korean.")}</p>
+        <p>{tr(hk, "Sounds are produced artificially (not by human yet).")}</p>
       </div>
+      <TryIt hk={hk} />
     </section>
 
     <section className="slide">
       <h1>{tr(hk, "How sentence is made?")}</h1>
-      <div className="rules">{RULES.map(r => <RuleCard key={r.id} r={r} hk={hk} />)}</div>
+      <Carousel>{RULES.map(r => <RuleCard key={r.id} r={r} hk={hk} />)}</Carousel>
     </section>
 
     <section className="slide">
+      <h1>{tr(hk, 'Trivia')}</h1>
+      <Carousel>{FACTS.map(f => <article key={f.title} className="rule">
+        <h2>{hk ? <Blocks text={f.hk} /> : f.title}</h2>
+        <p>{hk ? <Blocks text={f.hkText} /> : f.text}</p>
+        {f.ex && <ul className="ex">{f.ex.map(([x, en]) => <li key={x}><Head e={fx(x)} hk={hk} /><Say plan={() => planWord(x)} /><span>{en}</span></li>)}</ul>}
+      </article>)}</Carousel>
       <button className="gotop" onClick={() => scrollTo({ top: 0, behavior: 'smooth' })}>{tr(hk, "↑ Go top")}</button>
     </section>
   </div>
@@ -272,7 +391,7 @@ const Script = () => {
   return <section>
     <h1><Go to="/" aria-label="Back">‹</Go> {tr(hk, 'Script')}</h1>
     <div className="letters">
-      {LETTERS.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
+      {SORTED.map(([g, ipa, name]) => <div key={g}><b>{g}</b><Say plan={() => letterPlan(g)} /><span className="ipa">/{g === 'ㅇ' ? '∅, ŋ' : ipa}/</span><span><Blocks text={name} /></span></div>)}
     </div>
   </section>
 }
