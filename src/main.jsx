@@ -337,11 +337,6 @@ function Search({ scoped }) {
   const chips = byClass ? CLASSES : TAGS, on = byClass ? cls : sel
   const set = byClass ? setCls : setSel
   return <section>
-    {scoped && <div className="scope">
-      <Go to="/dictionary" aria-label="Back">‹</Go>
-      <b>{byTag ? (value === 'favourite' ? '♥ Favourites' : tr(hk, value)) : byClass ? 'Word Classes' : ORDERS[value]?.slice(0, 2).join(' · ')}</b>
-      <small>{hits.length}</small>
-    </div>}
     {!byTag && <div className="filters">
       <div className="tags">
         {chips.map(f => <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => set(on.includes(f) ? on.filter(y => y !== f) : [...on, f])}>{tr(hk, f)}</button>)}
