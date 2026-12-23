@@ -1,12 +1,12 @@
-﻿ワㅗサハㅣ,adult,N
+ワㅗサハㅣ,adult,N
 ンㅏ,air,N
-スㅖム匕ㅛ,alcohol,N
-フㅗㅣン,algae,N
+スㅖムヒㅛ,alcohol,N
+フㅗㅇㅣン,algae,N
 ㅇㅔロㅗム,algorithm,N
 サㅣム,all,NUM
 フㅣテㅔ,alliance,N
 フㅣコㅓン,alloy,N
-ㅣムㅣ,already,ADV
+ㅇㅣムㅣ,already,ADV
 テㅔムㅗ,although,C
 ㅇㅏムㅔロㅣ力ㅏ,America,PPR
 ロㅒン,ancestor,N
@@ -19,7 +19,7 @@
 ヒㅣコㅜ,apple,N
 セㅔハㅏン,archer,N
 テㅔロㅏ,archive,N
-八ㅏム,arm,N
+ハㅏム,arm,N
 フㅒム,artefact,N
 ハㅏンサハㅣ,artist,N
 ㅇㅏサㅖ,Asia,PPR
@@ -29,11 +29,11 @@
 フㅣロㅗ,assassin,N
 コㅗロㅜタㅔ,asteroid,N
 ヨㅐヒㅜスㅠ,"astral warship",N
-ㅇㅏㅜサタロㅏㄹㅖ,Australia,PPR
+ㅇㅏㅇㅜサタロㅏㄹㅖ,Australia,PPR
 ンㅏハㅏン,baby,N
-匕ㅛ,bad,ADJ
+ヒㅛ,bad,ADJ
 ムㅔヨンㅔ,bad,ADJ
-サハㅣ匕ㅛ,"bad person",N
+サハㅣヒㅛ,"bad person",N
 サㅏフㅜ,bamboo,N
 キㅣコㅜ,banana,N
 ヨㅗㅇチハㅣ,"bank account",N
@@ -72,7 +72,7 @@
 テㅏン,but,PTC
 テㅏン,but,PTC
 ハㅏテハㅣテㅏ,buy,V
-力ㅏフㅔㅣチハㅣ,cafe,N
+力ㅏフㅔㅇㅣチハㅣ,cafe,N
 ムㅏム,calm,ADJ
 力ㅏンㅏテㅏ,Canada,PPR
 力ㅏンタㅣン,canteen,N
@@ -103,12 +103,12 @@
 ロㅔエㅗ,"close down",V
 ロㅔエㅗ,"close off",V
 サハㅣコㅜスㅗ,clothes,N
-スㅏㅣ,cloud,N
-スㅏㅣ,cloud,N
-スㅏㅣ,cloud,N
-スㅏㅣ,cloud,V
+スㅏㅇㅣ,cloud,N
+スㅏㅇㅣ,cloud,N
+スㅏㅇㅣ,cloud,N
+スㅏㅇㅣ,cloud,V
 ヘㅗテㅐ,cockroach,N
-力ㅏフㅔㅣ,coffee,N
+力ㅏフㅔㅇㅣ,coffee,N
 力ㅡㄹㅡ,cola,N
 ムㅗムㅏ,cold,N
 力ㅜロㅜテㅏ,come,V
@@ -167,8 +167,8 @@
 ムㅑセ,dreamtime,PPR
 スㅖムテㅏ,drink,V
 スㅖム,drink,N
-サハㅣハㅜㅣテㅏ,drive,V
-サハㅣハㅜㅣ,driver,N
+サハㅣハㅜㅇㅣテㅏ,drive,V
+サハㅣハㅜㅇㅣ,driver,N
 コㅣタㅏ,dry,ADJ
 ヘㅠコ,dungeon,N
 コㅔハㅣ,eagle,N
@@ -181,13 +181,13 @@
 ロㅗハㅣ,echo,N
 ヒㅏㄹ,eight,NUM
 ヒㅏㄹ力ㅗ,eighth,ADJ
-サハㅣ工ㅔン力ㅣ,electrician,N
+サハㅣエㅔン力ㅣ,electrician,N
 ㅇㅔン力ㅣ,electricity,N
 ㅇㅔン力ㅣテㅏ,electrocute,V
-ンㅡㅓエㅡ,elegance,N
-ンㅡㅓエㅡ,elegant,ADJ
-ンㅡㅓエㅡ,elegantly,ADV
-"サㅣヒ ㅇㅣチハㅣ",eleven,NUM
+ンㅡㅇㅓエㅡ,elegance,N
+ンㅡㅇㅓエㅡ,elegant,ADJ
+ンㅡㅇㅓエㅡ,elegantly,ADV
+サㅣヒ ㅇㅣチハㅣ,eleven,NUM
 コㅓンテㅏ,empire,N
 サㅣテㅏ,end,N
 コㅠロ,enemy,N
@@ -227,14 +227,14 @@
 力ㅏロㅜコㅏンテㅏ,fly,V
 ムㅓロㅜ,fog,N
 ムㅓ力,food,N
-"ムㅓ力 ンㅏン スㅖム","food and drink",N
+ムㅓ力 ンㅏン スㅖム,"food and drink",N
 キㅏン,forest,N
 フㅔタㅐテㅏ,forget,V
 サハㅏ,four,NUM
 サハㅏ力ㅗ,fourth,ADJ
 サハㅏ力ㅗ,fourth,ADJ
 サハㅏ力ㅗ,fourth,ADJ
-フㅔㅣロㅏン,France,PPR
+フㅔㅇㅣロㅏン,France,PPR
 セㅔロㅜン,frequency,N
 ヘㅏン,friend,N
 ムㅣハㅏ,friendship,N
@@ -253,7 +253,7 @@
 ムㅏハㅏン,girl,N
 ムㅓチハㅣテㅏ,give,AUX
 ロㅐハㅣ,glacier,N
-タㅔㅓ力ㅗ,glass,N
+タㅔㅇㅓ力ㅗ,glass,N
 ヘㅔフㅏン,glassworks,N
 タㅓサハㅣ,go,V
 タㅓサハㅣ,go,V
@@ -261,15 +261,15 @@
 タㅓサハㅣテㅏ,go,V
 タㅓサハㅣ,go,V
 タㅓサハㅣ,go,V
-ンㅡㅓエㅡ,good,ADJ
+ンㅡㅇㅓエㅡ,good,ADJ
 ムㅔヨンㅏ,good,N
 ムㅔヨンㅏ,good,N
-ンㅡㅓエㅡ,good,ADJ
+ンㅡㅇㅓエㅡ,good,ADJ
 ムㅔヨ,good,ADJ
-"ムㅔヨㅏチハㅣム ヨㅗ","good morning",I
+ムㅔヨㅏチハㅣム ヨㅗ,"good morning",I
 ムㅔヨㅏチハㅣム,"good morning",I
 サハㅣムㅔヨ,"good person",N
-ムㅔヨスㅣㅏ,goodbye,I
+ムㅔヨスㅣㅇㅏ,goodbye,I
 チㅣサヒㅓワ,graffiti,N
 ヒㅏヒㅏワㅗ,grandfather,N
 ムㅏムㅏワㅗ,grandmother,N
@@ -280,7 +280,7 @@
 サㅠロ,guild,N
 ムㅔヨㅣ,happy,ADJ
 ムㅔヨㅣ,happy,ADJ
-"ムㅔヨ ヘㅏㅗムㅣヨㅏン","happy new year",PHR
+ムㅔヨ ヘㅏㅇㅗムㅣヨㅏン,"happy new year",PHR
 ロㅐム,hard,ADV
 ムㅡヨ,harmony,N
 ハㅔタムㅜ,"hate speech",N
@@ -290,14 +290,14 @@
 ハㅓチハㅏテㅏ,hear,V
 ロㅏム,heavy,ADJ
 ムㅔヨコㅏ,hello,I
-"ムㅔヨコㅏ ヨㅗ",hello,I
+ムㅔヨコㅏ ヨㅗ,hello,I
 ムㅔヨコㅏ,hello,I
-"ムㅔヨコㅏ ンㅐ?",hello?,I
+ムㅔヨコㅏ ンㅐ,hello?,I
 ムㅐンコㅜテㅏ,help,N
 ヨㅓコㅣ,here,N
 ヨㅓコㅣ,here,PPR
 ヨㅓコㅣ,here,ADV
-ㅇㅣサㅔ力ㅏㅣ,hereafter,ADV
+ㅇㅣサㅔ力ㅏㅇㅣ,hereafter,ADV
 チㅏムテㅏ,hold,V
 サハㅣチハㅣ,home,N
 ㄹㅐエハㅓ,homoerotic,ADJ
@@ -324,7 +324,7 @@
 ンㅐサㅏ,insect,N
 ロㅐワㅗ,integrity,N
 ロㅐワㅗ,integrity,N
-ンㅐ?,"interrogative particle",ADP
+ンㅐ,"interrogative particle",ADP
 ンㅐ,"interrogative particle",PTC
 ムㅐコロ,inventory,V
 ワㅜタㅔ,island,N
@@ -383,11 +383,11 @@
 力ㅒ,long,ADJ
 タㅐコㅜテㅏ,look,V
 ロㅔタㅏテㅏ,lose,V
-サハlエㅏㅣ,love,N
-サハlエㅏㅣテㅏ,love,V
-ンㅡㅓエㅡ,luxuriate,V
-ンㅡㅓエㅡ,luxurious,ADJ
-ンㅡㅓエㅡ,luxury,N
+サハㄹエㅏㅇㅣ,love,N
+サハㄹエㅏㅇㅣテㅏ,love,V
+ンㅡㅇㅓエㅡ,luxuriate,V
+ンㅡㅇㅓエㅡ,luxurious,ADJ
+ンㅡㅇㅓエㅡ,luxury,N
 コㅗンㅔム,mail,N
 ハㅏムテㅏ,make,V
 ハㅏムテㅏ,make,V
@@ -442,18 +442,18 @@
 ムㅔヨサㅣ,morning,N
 ムㅐハㅣ,moss,N
 ムㅏムㅏ,mother,N
-ムㅗ力ㅗフㅔㅇ力ㅏ口,motorcycle,N
+ムㅗ力ㅗフㅔㅇ力ㅏロ,motorcycle,N
 サㅏム,mountain,N
 ロㅐハㅏ,"mountain pass",N
 ムヨㅓ,mouth,N
 ムㅣテㅏ,move,V
-サン.,mr.,N
-"フㅜスㅣン ンㅏン サㅓンサㅐㅇンㅣム","mr. and mrs.",N
-フン.,mrs.,N
+サン,mr.,N
+フㅜスㅣン ンㅏン サㅓンサㅐㅇンㅣム,"mr. and mrs.",N
+フン,mrs.,N
 ムㅜセㅏ,museum,N
 フㅠム,mystery,N
-サハㅜㅣ,name,N
-サハㅜㅣテㅏ,name,V
+サハㅜㅇㅣ,name,N
+サハㅜㅇㅣテㅏ,name,V
 チハㅣム,near,AFF
 ンㅣムテㅏ,need,ADV
 ヨㅓサハㅣ,neighbour,V
@@ -463,17 +463,17 @@
 ムㅣヨ,new,ADJ
 タㅏムㅏ,night,N
 ハㅓコㅏン,nightmare,N
-力ㅏㅜ,nine,NUM
-力ㅏㅜ力ㅗ,ninth,ADJ
+力ㅏㅇㅜ,nine,NUM
+力ㅏㅇㅜ力ㅗ,ninth,ADJ
 ンㅔ,no,I
 サハㅣンㅔ,nobody,P
 サハㅣンㅔ,nobody,P
 ンㅔム,none,AFF
 ンㅏム,north,N
-ㅣムㅏ,now,ADJ
-ㅣムㅏ,now,N
-ㅣムㅏ,now,ADV
-ㅣムㅏ,now,C
+ㅇㅣムㅏ,now,ADJ
+ㅇㅣムㅏ,now,N
+ㅇㅣムㅏ,now,ADV
+ㅇㅣムㅏ,now,C
 サㅜタスㅏ,number,N
 ㅇㅡㄹ,"object particle",ADP
 ㄹㅡㄹ,"object particle",ADP
@@ -493,7 +493,7 @@
 ワㅏン,or,C
 ワㅏン,or,C
 ワㅏン,or,C
-ワㅔロㅗㅣ,orbit,V
+ワㅔロㅗㅇㅣ,orbit,V
 スㅓㅇスㅏヘㅓヘ,orthography,N
 ㅇㅏンヨㅏ,other,N
 ㅇㅏンヨㅏ,other,ADJ
@@ -512,7 +512,7 @@
 ムㅏムㅏヒㅏヒㅏ,parents,N
 ンㅏンコㅏ,park,N
 ヨㅠム,party,N
-八ㅜㅣ,passenger,N
+ハㅜㅇㅣ,passenger,N
 ムㅏムㅣ,peaceful,ADJ
 ヒㅣコㅛ,Philippines,PPR
 ムㅒロ,philosophy,N
@@ -532,7 +532,7 @@
 サㅓ,"possessive marker",AFF
 タㅗ,"possessive marker",AFF
 フㅓタフㅣ,pot,N
-ㄹㅏㅗサハㅣワㅗ,principal,N
+ㄹㅏㅇㅗサハㅣワㅗ,principal,N
 フㅔテㅏ,prism,N
 コㅗハㅏ,protocol,N
 ロㅐム,proud,ADJ
@@ -547,7 +547,7 @@
 サㅕンタ,quest,N
 スㅏ,rain,V
 ロㅜテㅏ,read,N
-スㅣンスㅏンㅐ?,really,I
+スㅣンスㅏンㅐ,really,I
 スㅣンスㅏ,really,ADV
 ムㅔンヨㅜテㅏ,reason,V
 ムㅔンヨㅜ,reason,N
@@ -565,7 +565,7 @@
 ムㅓ力チハㅣ,restaurant,N
 テㅠロ,revolution,N
 ムㅓ,rice,N
-ハㅜㅣテㅏ,ride,V
+ハㅜㅇㅣテㅏ,ride,V
 ムㅣン,right,N
 ロㅐワㅗ,risk-taker,N
 ヘㅖム,ritual,N
@@ -606,21 +606,21 @@
 コㅔサㅣン,signal,N
 ㅇㅣンハㅏム,silence,V
 サㅣロㅔン,siren,N
-ムㅐㅣムㅐ,sister,N
-ムㅐㅣムㅐ,sister,N
-ムㅐㅣムㅐ,sister,N
-ムㅐㅣムㅐ,sister,N
+ムㅐㅇㅣムㅐ,sister,N
+ムㅐㅇㅣムㅐ,sister,N
+ムㅐㅇㅣムㅐ,sister,N
+ムㅐㅇㅣムㅐ,sister,N
 ㄹㅣㄹㅣ,sister,N
-ムㅐㅣムㅐ,sister,N
-ムㅐㅣムㅐ,sister-in-law,N
-ムㅐㅣムㅐ,sister-in-law,N
-ムㅐㅣムㅐ,sister-in-law,N
-ムㅐㅣムㅐ,sisterhood,N
-ムㅐㅣムㅐ,sisterly,ADJ
-ムㅐㅣムㅐ,sisters,N
+ムㅐㅇㅣムㅐ,sister,N
+ムㅐㅇㅣムㅐ,sister-in-law,N
+ムㅐㅇㅣムㅐ,sister-in-law,N
+ムㅐㅇㅣムㅐ,sister-in-law,N
+ムㅐㅇㅣムㅐ,sisterhood,N
+ムㅐㅇㅣムㅐ,sisterly,ADJ
+ムㅐㅇㅣムㅐ,sisters,N
 サㅣタㅏ,sit,V
-ㄹㅣㅜ,six,NUM
-ㄹㅣㅜ力ㅗ,sixth,ADJ
+ㄹㅣㅇㅜ,six,NUM
+ㄹㅣㅇㅜ力ㅗ,sixth,ADJ
 コㅏン,sky,N
 コㅏン,sky,N
 ムㅣテㅏ,sleep,V
@@ -678,7 +678,7 @@
 サㅏムテㅏ,take,V
 チハㅏ,tea,N
 サㅔンテㅏ,teach,V
-ㄹㅏㅗサハㅣ,teacher,N
+ㄹㅏㅇㅗサハㅣ,teacher,N
 コㅖム,tech,N
 力ㅒフ,technology,N
 サハㅣサㅣヒ,teenager,N
@@ -709,7 +709,7 @@
 サㅏ力ㅏンンㅔ,timeless,ADJ
 テㅏ,to,ADP
 テㅏ,to,ADP
-ㅣムㅏサㅣ,today,ADV
+ㅇㅣムㅏサㅣ,today,ADV
 ンㅣムㅏ,tomorrow,ADV
 タㅓチテㅏ,touch,V
 タㅏワㅓ,tower,V
@@ -726,12 +726,12 @@
 テㅓンテㅏ,try,V
 ロㅜテㅏ,turn,N
 タㅐンㅣ,tusk,N
-"サㅣヒ ンㅣ",twelve,NUM
+サㅣヒ ンㅣ,twelve,NUM
 ンㅣ,two,NUM
 ムㅔンキㅐテㅏ,understand,I
-"ㅇㅗ力ㅗコㅛ ㅜンㅣ","United Kingdom (UK)",PPR
-"ㅇㅏムㅔロㅣ力ㅏ ㅜンㅣ","United States of America (USA)",PPR
-ㅜンㅣ,unity,N
+ㅇㅗ力ㅗコㅛ ㅇㅜンㅣ,"United Kingdom (UK)",PPR
+ㅇㅏムㅔロㅣ力ㅏ ㅇㅜンㅣ,"United States of America (USA)",PPR
+ㅇㅜンㅣ,unity,N
 ヨㅗンテㅏ,use,V
 スㅣンスㅏ,very,ADJ
 スㅣンンㅔ,very,PTC
@@ -756,23 +756,23 @@
 ヨㅣムㅡン,we,P
 ヨㅣムㅡン,we,P
 ロㅐワㅔ,weak,ADJ
-ンㅡㅓエㅡ,wealth,N
-ンㅡㅓエㅡ,wealthily,ADV
-ンㅡㅓエㅡ,wealthy,ADJ
+ンㅡㅇㅓエㅡ,wealth,N
+ンㅡㅇㅓエㅡ,wealthily,ADV
+ンㅡㅇㅓエㅡ,wealthy,ADJ
 サㅣコㅣ,week,N
 ムㅔヨ力ㅜロㅜ,welcome,I
 コㅏム,west,N
 スㅖムㅏ,wet,ADJ
 ハㅣロㅜ,whale,V
 ンㅏンㅣ,what,P
-Kar,wheel,N
+力ㅏㄹ,wheel,N
 ンㅏㄹサㅏ,when,P
 ンㅏロㅏ,where,P
-ヘㅏㅣサㅡ,white,ADJ
-ヘㅏㅣサㅡ,white,ADJ
+ヘㅏㅇㅣサㅡ,white,ADJ
+ヘㅏㅇㅣサㅡ,white,ADJ
 ンㅏンテㅔ,who,P
 ンㅏムㅔン,why,P
-力ㅜㅏン,wide,ADJ
+力ㅜㅇㅏン,wide,ADJ
 ワㅏ,wind,N
 ワㅣロㅗ,wing,N
 チㅖム,wisdom,N
@@ -782,24 +782,24 @@ Kar,wheel,N
 テㅏロㅡㄹ,within,ADP
 テㅏンㅡㄹ,without,ADP
 サㅐロㅜ,wolf,N
-Han,woman,N
-Yongham,work,N
+ハㅏン,woman,N
+ヨㅗㅇハㅏム,work,N
 ヨㅗンハㅏテㅏ,work,V
 ヨㅗㅇハㅏムテㅏ,work,V
-Shiyongham,worker,N
-Sekai,world,N
-サㅔ力ㅏㅣ,World,PPR
+サハㅣヨㅗㅇハㅏム,worker,N
+サㅔ力ㅏㅇㅣ,world,N
+サㅔ力ㅏㅇㅣ,World,PPR
 ヨㅓム,worry,V
 ンㅔコㅜテㅏ,write,V
 ンㅔムテㅏ,write,V
-Kana,"writing system",N
-ヘㅏㅗ,year,N
-ヘㅏㅗンㅔ,year,N
+力ㅏンㅏ,"writing system",N
+ヘㅏㅇㅗ,year,N
+ヘㅏㅇㅗンㅔ,year,N
 ヨㅏ,yes,I
 ヨㅏ,yes,I
 ヨㅏ,yes,I
 ヨㅏ,yes,I
-Yinee,yes,I
+ヨㅣンㅣ,yes,I
 サㅏムㅏ,yesterday,ADV
 ンㅣムㅡン,you,P
 ンㅣ,you,P
