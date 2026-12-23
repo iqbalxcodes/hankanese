@@ -58,7 +58,7 @@ const rules = RULES.map(r => {
 })
 
 // tingkat (bisa lebih dari satu): core = 300 kata inti v2; common = semua v2; uncommon = v1; obscure = v1 yang sudah digantikan
-const levelsOf = e => e.core ? ['core', 'common'] : e.tags.includes('v2') ? ['common'] : e.status === 'obsolete' ? ['obscure'] : ['uncommon']
+const levelsOf = e => e.type === 'grammar' ? ['common'] : e.core ? ['core', 'common'] : e.tags.includes('v2') ? ['common'] : e.status === 'obsolete' ? ['obscure'] : ['uncommon']
 export const ENTRIES = [...evolve(parseVocab(raw, toIPA), v2), ...ui, ...compound, ...classical, ...rules]
   .map(e => { const levels = levelsOf(e); return { ...e, levels, all: [...levels, ...e.tags] } }).sort((a, b) => a.en.localeCompare(b.en))
 export const BY_ID = Object.fromEntries(ENTRIES.map(x => [x.id, x]))

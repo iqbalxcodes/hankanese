@@ -1,3 +1,4 @@
+// alphabet.js
 import { decompose } from './hankan.js'
 
 // urutan alfabet Hankana: konsonan dulu, lalu vokal
