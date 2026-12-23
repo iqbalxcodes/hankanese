@@ -83,7 +83,7 @@ function Page({ e }) {
       <button onClick={() => fresh ? navigate('/search') : navigate(-1)} aria-label="Back">‹</button>
       <h1>{toRom(e.hk)}</h1>
       <button onClick={() => print()}>{tr(hk, 'Print')}</button>
-      <button onClick={share}>{copied ? 'Copied ✓' : tr(hk, 'Share')}</button>
+      <button onClick={share}>{copied ? tr(hk, 'Copied ✓') : tr(hk, 'Share')}</button>
     </div>
 
     <div className="hero-word">

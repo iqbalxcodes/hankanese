@@ -1,3 +1,4 @@
+//dictionary.jsx
 import { Link, useOutletContext } from 'react-router-dom'
 import { ENTRIES, TAGS } from './data'
 import { tr, keyOf } from './ui'
@@ -36,13 +37,13 @@ export default function Dictionary() {
     <div className="cards">
       {Object.entries(ORDERS).map(([k, [dir, range]]) => <Card key={k} to={'order/' + k} n={WORDS.length}><b>{dir}</b><br />{range}</Card>)}
     </div>
-    <h2>Word Classes</h2>
+    <h2>{tr(hk, 'Word Classes')}</h2>
     <div className="cards">
       {CLASSES.map(c => <Card key={c} to={'class/' + encodeURIComponent(c)} n={COUNT[c]}>{hk ? tr(hk, c) : plural(c[0].toUpperCase() + c.slice(1))}</Card>)}
     </div>
-    <h2>Tags</h2>
+    <h2>{tr(hk, 'Tags')}</h2>
     <div className="cards">
-      <Card to="tag/favourite" n={mine}>♥ Favourites</Card>
+      <Card to="tag/favourite" n={mine}>♥ {tr(hk, 'Favourites')}</Card>
       {TAGS.map(t => <Card key={t} to={'tag/' + encodeURIComponent(t)} n={TAGCOUNT[t]}>{tr(hk, t)}</Card>)}
     </div>
   </section>

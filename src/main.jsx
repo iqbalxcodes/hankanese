@@ -362,7 +362,7 @@ function Search({ scoped }) {
           {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
         </li>
       })}
-      {!hits.length && <li>{byTag && value === 'favourite' && !q ? 'No favourites yet. Tap ♡ next to a word to save it.' : <>{tr(hk, 'No entry matches')} “{compose(q)}” {tr(hk, 'Try another spelling.')}</>}</li>}
+      {!hits.length && <li>{byTag && value === 'favourite' && !q ? tr(hk, 'No favourites yet. Tap ♡ next to a word to save it.') : <>{tr(hk, 'No entry matches')} “{compose(q)}” {tr(hk, 'Try another spelling.')}</>}</li>}
     </ul>
   </section>
 }

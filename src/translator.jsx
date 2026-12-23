@@ -1,3 +1,4 @@
+// translator.jsx
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import flag from './flag.png'
@@ -55,7 +56,7 @@ export default function Translator() {
   const swap = () => { setText(out?.text ?? ''); setSrc(dst); setTurn(turn + 1) }
   const copy = (which, s) => navigator.clipboard.writeText(s).then(() => { setCopied(which); setTimeout(() => setCopied(''), 1200) }).catch(() => prompt('Copy', s))
   const side = (lang, s) => <div className="tbar">
-    <button disabled={!s} onClick={() => copy(lang, s)}>{copied === lang ? 'Copied ✓' : tr(hk, 'Copy')}</button>
+    <button disabled={!s} onClick={() => copy(lang, s)}>{copied === lang ? tr(hk, 'Copied ✓') : tr(hk, 'Copy')}</button>
     {lang === 'hk' ? <Say disabled={!s} ipa={s ? toIPA(s) : ''} plan={() => planWord(s)} />
       : <button disabled={!s} aria-label="Speak" onClick={() => sayEn(s)}>🔊</button>}
   </div>
@@ -71,7 +72,7 @@ export default function Translator() {
       <div>
         <textarea ref={ref} className={src === 'hk' ? 'hks' : ''} rows="7" aria-label="Text to translate" spellCheck="false"
           inputMode={src === 'hk' && osk ? 'none' : undefined}
-          placeholder={src === 'hk' ? txt(hk, 'Write Hankana here…') : 'Type English…'}
+          placeholder={src === 'hk' ? txt(hk, 'Write Hankana here…') : txt(hk, 'Type English…')}
           value={src === 'hk' ? compose(text) : text}
           onChange={e => { caret.current = decompose(e.target.value.slice(0, e.target.selectionStart)).length; setText(decompose(e.target.value)) }}
           onKeyDown={e => { if (src === 'hk' && e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); edit.current(null) } }} />
@@ -87,8 +88,8 @@ export default function Translator() {
       </div>
     </div>
     <div className="explain">
-      {!out ? <p>This translator is not run by a server or by AI, it only uses the dictionary and a few simple rules. The result may not be satisfying.</p> : <>
-        {out.unknown.length > 0 && <p className="unk">Not in the dictionary: {out.unknown.join(', ')}</p>}
+      {!out ? <p>{tr(hk, 'This translator is not run by a server or by AI, it only uses the dictionary and a few simple rules. The result may not be satisfying.')}</p> : <>
+        {out.unknown.length > 0 && <p className="unk">{tr(hk, 'Not in the dictionary:')} {out.unknown.join(', ')}</p>}
         <table><tbody>{out.rows.map(([a, b, note], i) => <tr key={i}><td>{a}</td><td className={dst === 'hk' ? 'hks' : ''}>{dst === 'hk' && b ? <Blocks text={b} /> : b}</td><td>{note}</td></tr>)}</tbody></table>
       </>}
     </div>
