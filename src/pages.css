@@ -1,0 +1,31 @@
+/* Dictionary hub */
+.hub h2{margin:22px 0 10px;font-size:1.1rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.hubcard{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:64px;padding:12px;text-align:center;
+  background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--ink);line-height:1.3;transition:border-color .2s,background .2s}
+.hubcard:hover{border-color:var(--petal);background:var(--soft)}
+.hubcard small{color:var(--seed);opacity:.7}
+/* halaman terfilter */
+.scope{display:flex;align-items:center;gap:12px;margin:2px 0 6px}
+.scope a{font-size:1.5rem;line-height:1;padding-right:10px;border-right:2px solid var(--line)}
+.scope small{margin-left:auto}
+.fav{border:1px solid var(--line);background:#fff;border-radius:8px;padding:0 7px;font-size:1rem;line-height:1.6;color:var(--petal)}
+.fav[aria-pressed=true]{background:var(--soft)}
+/* Translator */
+.trans .flags{display:flex;justify-content:center;align-items:center;gap:14px;margin:6px 0 14px}
+.flag{display:grid;place-items:center;width:56px;height:38px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}
+.flag svg,.flag img{width:36px;height:24px;object-fit:contain}
+.swap{width:42px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--soft);font-size:1.2rem;transition:transform .35s}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.panes textarea,.result{width:100%;min-height:190px;padding:14px 16px;border:2px solid var(--sun);border-radius:14px;background:#fff;font-size:1.15rem;line-height:1.6;resize:vertical}
+.result{border-color:var(--line);background:#fffaf0;white-space:pre-wrap;overflow-wrap:anywhere}
+.panes .hks{font-size:1.45rem}
+.tbar{display:flex;gap:8px;margin-top:8px}
+.tbar>button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:3px 12px}
+.tbar>button:disabled{opacity:.5}
+.explain{margin-top:20px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--seed)}
+.explain table{border-collapse:collapse;width:100%}.explain td{padding:3px 12px 3px 0;vertical-align:baseline}
+.explain td:last-child{opacity:.75}
+.unk{color:#b4372a}
+@media(max-width:640px){.panes{grid-template-columns:1fr}.panes textarea,.result{min-height:130px}}
+textarea{display:block;font:inherit;color:inherit}

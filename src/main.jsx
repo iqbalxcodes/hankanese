@@ -2,7 +2,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { createHashRouter, RouterProvider, NavLink, Link, Outlet, ScrollRestoration, useLocation, useNavigate, useOutletContext } from 'react-router-dom'
+import { createHashRouter, RouterProvider, NavLink, Link, Outlet, ScrollRestoration, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import { LETTERS, ROWS, ENTRIES, BY_ID, TAGS, toIPA, JOINED } from './data'
 import { toRom } from './vocab'
 import { planWord, letterPlan } from './speak'
@@ -11,8 +11,12 @@ import { compose, decompose, blockIndex, C, V } from './hankan'
 import { HK } from './i18n'
 import PAGES from './i18n-pages.json'
 import { DETAILS } from './details'
-import { Blocks, tr, txt, Say, linkOf } from './ui'
+import { Blocks, tr, txt, Say, linkOf, keyOf } from './ui'
 import Word from './word'
+import Dictionary, { ORDERS, CLASSES } from './dictionary'
+import Translator from './translator'
+import { FavButton, useFavs } from './favs'
+import './pages.css'
 import flag from './flag.png'
 import './styles.css'
 import './home.css'
@@ -36,10 +40,11 @@ function Layout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const page = pathname.split('/')[1] || 'home'
-  const toSearch = () => page !== 'search' && navigate('/search', { viewTransition: true })
+  const scoped = pathname.startsWith('/dictionary/browse/') // halaman kamus terfilter: kolom cari tetap di halaman ini
+  const toSearch = () => page !== 'search' && !scoped && navigate('/search', { viewTransition: true })
 
-  // tombol kaca pembesar: ke kamus lalu fokus ke kolom pencarian
-  const goSearch = () => { toSearch(); setFocusNext(true) }
+  // tombol kaca pembesar: ke pencarian lalu fokus ke kolom pencarian
+  const goSearch = () => { if (page !== 'search') navigate('/search', { viewTransition: true }); setFocusNext(true) }
   useEffect(() => { if (focusNext && input.current) { input.current.focus(); setFocusNext(false) } }, [focusNext, page])
 
   // edit selalu di teks asli, lalu digambar ulang sebagai blok
@@ -54,6 +59,7 @@ function Layout() {
   const type = (ch) => {
     const el = input.current
     if (!el) return
+    if (el.dataset.own) return el.dispatchEvent(new CustomEvent('hktype', { detail: ch })) // kolom yang punya logika sendiri (Translator)
     let a = decompose(el.value.slice(0, el.selectionStart)).length
     const b = decompose(el.value.slice(0, el.selectionEnd)).length
     const raw = decompose(el.value)
@@ -80,12 +86,12 @@ function Layout() {
       </button>
     </header>
     <main>
-      {['search', 'script'].includes(page) &&
+      {(['search', 'script'].includes(page) || scoped) &&
         <input ref={input} className="search" type="search" defaultValue={compose(q)} inputMode={osk ? 'none' : 'search'}
           aria-label="Search" placeholder={txt(hk, 'Type English word, Hankanese word, or anything…')}
           onClick={toSearch} onInput={onInput} onCompositionEnd={onInput}
           onKeyDown={e => { if (e.key === 'Backspace' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); type(null) } }} />}
-      <div className="page"><Outlet context={{ hk, q, sel, setSel }} /></div>
+      <div className="page"><Outlet context={{ hk, q, setQ, sel, setSel, input, osk }} /></div>
     </main>
     <ScrollRestoration />
     {osk && <Keyboard hk={hk} type={type} close={() => setOsk(false)} />}
@@ -312,22 +318,38 @@ function Home() {
   </div>
 }
 
-function Search() {
+function Search({ scoped }) {
   const { hk, q, sel, setSel } = useOutletContext() // sel kosong = tampilkan semua
+  const { kind, value } = useParams() // halaman terfilter: /dictionary/browse/:kind/:value
   const navigate = useNavigate()
+  const favs = useFavs()
+  const [cls, setCls] = useState([]) // chip kelas kata (khusus kind = class)
+  useEffect(() => { setCls(scoped && kind === 'class' ? [value] : []) }, [scoped, kind, value])
+  const byClass = scoped && kind === 'class', byTag = scoped && kind === 'tag'
   const t = q.trim().toLowerCase()
   const flat = x => x.toLowerCase().replaceAll(' ', '') // cari dengan atau tanpa spasi
-  const hits = ENTRIES.filter(e => (!sel.length || sel.some(x => e.all.includes(x))) &&
+  const base = byTag ? ENTRIES.filter(e => value === 'favourite' ? favs.has(keyOf(e)) : e.all.includes(value))
+    : scoped ? ENTRIES.filter(e => e.type !== 'grammar') : ENTRIES
+  const pass = e => byTag || (byClass ? !cls.length || cls.includes(e.sub) : !sel.length || sel.some(x => e.all.includes(x)))
+  let hits = base.filter(e => pass(e) &&
     ([e.hk, e.rom, e.en, e.desc, e.extra, ...e.tags].join(' ').toLowerCase().includes(t) || [e.hk, e.rom].some(x => flat(x).includes(flat(t)))))
+  if (scoped && kind === 'order' && ORDERS[value]) hits = [...hits].sort(ORDERS[value][2])
+  const chips = byClass ? CLASSES : TAGS, on = byClass ? cls : sel
+  const set = byClass ? setCls : setSel
   return <section>
-    <div className="filters">
+    {scoped && <div className="scope">
+      <Go to="/dictionary" aria-label="Back">‹</Go>
+      <b>{byTag ? (value === 'favourite' ? '♥ Favourites' : tr(hk, value)) : byClass ? 'Word Classes' : ORDERS[value]?.slice(0, 2).join(' · ')}</b>
+      <small>{hits.length}</small>
+    </div>}
+    {!byTag && <div className="filters">
       <div className="tags">
-        {TAGS.map(f => <button key={f} className="chip" aria-pressed={sel.includes(f)} onClick={() => setSel(sel.includes(f) ? sel.filter(y => y !== f) : [...sel, f])}>{tr(hk, f)}</button>)}
+        {chips.map(f => <button key={f} className="chip" aria-pressed={on.includes(f)} onClick={() => set(on.includes(f) ? on.filter(y => y !== f) : [...on, f])}>{tr(hk, f)}</button>)}
       </div>
       <div className="sorts">
         {['List', 'A–Z by usage'].map(o => <select key={o} aria-label={o}><option>{txt(hk, o)}</option></select>)}
       </div>
-    </div>
+    </div>}
     <ul className="results">
       {hits.map(e => {
         const next = BY_ID[e.replacedBy]
@@ -338,14 +360,14 @@ function Search() {
           navigate(linkOf(e), { viewTransition: true })
         }
         return <li key={e.id} className="open" onClick={open}>
-          <Head e={e} hk={hk} word={<Link viewTransition to={linkOf(e)}>{e.rom}</Link>} /><em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
+          <Head e={e} hk={hk} word={<Link viewTransition to={linkOf(e)}>{e.rom}</Link>} />{!rule && <FavButton e={e} />}<em className={e.type}>{tr(hk, e.type)}</em><small>{[e.sub, ...e.tags].map((x, i) => <span key={x + i}>{i > 0 && ' · '}{tr(hk, x)}</span>)}</small>
           <span>{e.en && <b>{rule ? tr(hk, e.en) : e.en}. </b>}{rule ? tr(hk, e.desc) : e.desc}</span>
           {e.ex && <ul className="ex-inline">{e.ex.map(x => <li key={x.hk}><Head e={x} hk={hk} /><span>{x.en}</span></li>)}</ul>}
           {e.parts && <small className="parts">= {e.parts.map(([h, en], i) => <span key={i}>{i > 0 && ' + '}<Blocks text={h} /> {en}</span>)}</small>}
           {e.status === 'obsolete' && <small>{tr(hk, 'Old word')}{next && <>, {tr(hk, 'now')}: <Blocks text={next.hk} /> {next.rom}</>}</small>}
         </li>
       })}
-      {!hits.length && <li>{tr(hk, 'No entry matches')} “{compose(q)}” {tr(hk, 'Try another spelling.')}</li>}
+      {!hits.length && <li>{byTag && value === 'favourite' && !q ? 'No favourites yet. Tap ♡ next to a word to save it.' : <>{tr(hk, 'No entry matches')} “{compose(q)}” {tr(hk, 'Try another spelling.')}</>}</li>}
     </ul>
   </section>
 }
@@ -456,11 +478,12 @@ document.addEventListener('dragstart', e => {
 const router = createHashRouter([{ element: <Layout />, children: [
   { path: '/', element: <Home /> },
   { path: '/search', element: <Search /> },
-  { path: '/dictionary', element: <Soon name="Dictionary" /> },
+  { path: '/dictionary', element: <Dictionary /> },
+  { path: '/dictionary/browse/:kind/:value', element: <Search scoped /> },
   { path: '/dictionary/:key', element: <Word /> },
   { path: '/script', element: <Script /> },
   { path: '/grammar', element: <Grammar /> },
-  { path: '/translator', element: <Soon name="Translator" note="Under development" /> },
+  { path: '/translator', element: <Translator /> },
   { path: '*', element: <Home /> },
 ] }])
 createRoot(document.getElementById('root')).render(<RouterProvider router={router} />)
